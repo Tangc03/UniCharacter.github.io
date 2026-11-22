@@ -316,18 +316,6 @@
           <span>Video</span>
           </a>
         </span>
-
-        <!-- Google Scholar Citations -->
-        <span class="link-block">
-          <a href="https://scholar.google.com/citations?user=KpVFMqYAAAAJ" target="_blank"
-          class="external-link button is-normal is-rounded is-dark">
-          <span class="icon">
-            <i class="ai ai-google-scholar"></i>
-          </span>
-          <span>Citations</span>
-          <span data-scholar-citations></span>
-          </a>
-        </span>
         </div>
       </div>
       </div>
@@ -599,33 +587,6 @@
 <!-- You can add a tracker to track page visits by creating an account at statcounter.com -->
 
     <!-- End of Statcounter Code -->
-
-<script>
-  (function () {
-    var FEED_URL = 'https://cdn.jsdelivr.net/gh/Tangc03/Tangc03.github.io@google-scholar-stats/gs_data.json';
-    var PAPER_TITLE = 'towards customized multimodal role-play';
-    var MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
-    fetch(FEED_URL, { cache: 'no-store' })
-      .then(function (res) { if (!res.ok) throw new Error('stats feed unavailable'); return res.json(); })
-      .then(function (data) {
-        var updated = data && data.updated ? new Date(String(data.updated).replace(' ', 'T')) : null;
-        if (!updated || isNaN(updated.getTime()) || Date.now() - updated.getTime() > MAX_AGE_MS) return;
-        var pubs = data.publications || {};
-        for (var key in pubs) {
-          var pub = pubs[key];
-          var title = String(pub.title || (pub.bib && pub.bib.title) || '').toLowerCase().replace(/\s+/g, ' ').trim();
-          if (title === PAPER_TITLE) {
-            var count = Number(pub.num_citations) || 0;
-            document.querySelectorAll('[data-scholar-citations]').forEach(function (el) {
-              el.textContent = '· ' + count;
-            });
-            return;
-          }
-        }
-      })
-      .catch(function () { /* feed unavailable: leave the plain Citations pill */ });
-  })();
-</script>
 
 </main>
 
