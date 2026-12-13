@@ -1,594 +1,1160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  
-  <!-- Primary Meta Tags -->
-  <meta name="title" content="Towards Customized Multimodal Role-Play">
-  <meta name="description" content="Project page for UniCharacter and RoleScape-20, covering customized multimodal role-play with consistent text and image generation.">
-  <meta name="keywords" content="UniCharacter, RoleScape-20, multimodal role-play, character customization, image generation, vision-language model">
-  <meta name="author" content="Chao Tang, Jianzong Wu, Qingyu Shi, Ye Tian, Aixi Zhang, Hao Jiang, Jiangning Zhang, Yunhai Tong">
-  <meta name="robots" content="index, follow">
-  <meta name="language" content="English">
-  
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="UniCharacter">
-  <meta property="og:title" content="Towards Customized Multimodal Role-Play">
-  <meta property="og:description" content="Project page for UniCharacter and RoleScape-20, covering customized multimodal role-play with consistent text and image generation.">
-  <meta property="og:url" content="https://tangc03.github.io/UniCharacter.github.io/">
-  <meta property="og:image" content="https://tangc03.github.io/UniCharacter.github.io/images/teaser.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Towards Customized Multimodal Role-Play preview">
-  <meta property="article:published_time" content="2025-01-01T00:00:00.000Z">
-  <meta property="article:author" content="Chao Tang">
-  <meta property="article:section" content="Research">
-  <meta property="article:tag" content="multimodal role-play">
-  <meta property="article:tag" content="character customization">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f4ec">
+<title>UniCharacter — Towards Customized Multimodal Role-Play</title>
+<meta name="description" content="UniCharacter: a two-stage framework (Unified-SFT + Character-GRPO) that turns a unified multimodal model into a consistent virtual character across text and images. Introduces the CMRP task and the RoleScape-20 dataset.">
+<meta name="citation_title" content="Towards Customized Multimodal Role-Play">
+<meta name="citation_author" content="Tang, Chao">
+<meta name="citation_author" content="Wu, Jianzong">
+<meta name="citation_author" content="Shi, Qingyu">
+<meta name="citation_author" content="Li, Jason">
+<meta name="citation_author" content="Tian, Ye">
+<meta name="citation_author" content="Zhang, Aixi">
+<meta name="citation_author" content="Jiang, Hao">
+<meta name="citation_author" content="Huang, Peipei">
+<meta name="citation_author" content="Zhang, Jiangning">
+<meta name="citation_author" content="Tong, Yunhai">
+<meta name="citation_arxiv_id" content="2605.08129">
+<link rel="icon" href="images/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============ palette: playbill paper + the character cube's inks ============ */
+:root{
+  --paper:#f7f4ec;          /* warm playbill paper */
+  --paper-2:#efe9db;
+  --surface:#fffdf8;
+  --surface-2:#f3eee2;
+  --line:#ddd5c2;
+  --line-soft:#e8e1d0;
+  --ink:#221a33;            /* deep plum ink */
+  --muted:#57506b;
+  --dim:#6c6584;
+  --magenta:#e11d74;        /* persona / fusion */
+  --magenta-ink:#b01558;
+  --magenta-soft:#ff8fb8;
+  --cyan:#22a7d0;           /* dialogue face / visual modality */
+  --cyan-ink:#0b7285;
+  --cyan-soft:#7fd4ea;
+  --amber:#f2b01e;          /* QA face / spotlight */
+  --amber-ink:#92400e;
+  --amber-soft:#ffd58f;
+  --acid:#4caf50;           /* image face / success */
+  --acid-ink:#15803d;
+  --danger:#d64545;
+  --violet:#7c5cd6;         /* info / gallery */
+  --violet-ink:#6d28d9;
+  --grad-fusion:linear-gradient(100deg,var(--magenta),var(--amber));
+  --grad-visual:linear-gradient(100deg,var(--cyan),var(--violet));
+  --grad-ticket:linear-gradient(100deg,#ff9dc0,#ffcf5e);
+  --nav-h:64px;
+  --radius:16px;
+  --shadow:0 16px 44px -20px rgba(74,52,24,.28);
+  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-body:"Space Grotesk","Segoe UI",Helvetica,Arial,sans-serif;
+  --font-mono:"JetBrains Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16.5px;line-height:1.65;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--magenta);color:#fff}
+/* scrollbar in the page's own language */
+html{scrollbar-color:var(--magenta) var(--paper-2);scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--paper-2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--magenta),var(--violet));border-radius:8px;border:2px solid var(--paper-2)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--magenta-soft),var(--cyan))}
+.table-scroll{scrollbar-color:var(--cyan) var(--surface-2);scrollbar-width:thin}
+.table-scroll::-webkit-scrollbar{height:9px}
+.table-scroll::-webkit-scrollbar-track{background:var(--surface-2);border-radius:8px}
+.table-scroll::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:8px;border:2px solid var(--surface-2)}
 
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Towards Customized Multimodal Role-Play">
-  <meta name="twitter:description" content="Project page for UniCharacter and RoleScape-20, covering customized multimodal role-play with consistent text and image generation.">
-  <meta name="twitter:image" content="https://tangc03.github.io/UniCharacter.github.io/images/teaser.png">
-  <meta name="twitter:image:alt" content="Towards Customized Multimodal Role-Play preview">
+img{max-width:100%;display:block}
+a{color:var(--cyan-ink);text-decoration:none}
+a:hover{color:var(--magenta-ink)}
+button{font-family:inherit;cursor:pointer}
+section{scroll-margin-top:calc(var(--nav-h) + 18px)}
+.wrap{width:min(1180px,92vw);margin:0 auto}
 
-  <!-- Academic/Research Specific -->
-  <meta name="citation_title" content="Towards Customized Multimodal Role-Play">
-  <meta name="citation_author" content="Tang, Chao">
-  <meta name="citation_author" content="Wu, Jianzong">
-  <meta name="citation_author" content="Shi, Qingyu">
-  <meta name="citation_author" content="Tian, Ye">
-  <meta name="citation_author" content="Zhang, Aixi">
-  <meta name="citation_author" content="Jiang, Hao">
-  <meta name="citation_author" content="Zhang, Jiangning">
-  <meta name="citation_author" content="Tong, Yunhai">
-  <meta name="citation_publication_date" content="2025/01/01">
-  <meta name="citation_conference_title" content="Preprint">
-  
-  <!-- Additional SEO -->
-  <meta name="theme-color" content="#2563eb">
-  <meta name="msapplication-TileColor" content="#2563eb">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  
-  <!-- Preconnect for performance -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://ajax.googleapis.com">
-  <link rel="preconnect" href="https://documentcloud.adobe.com">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+/* ============ ambient layers ============ */
+.grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 7s steps(8) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-2%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-3%,-3%)}100%{transform:translate(2%,2%)}}
+.aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);will-change:transform}
+.blob.b1{width:56vw;height:56vw;left:-14vw;top:-22vw;background:radial-gradient(circle at 35% 35%,rgba(225,29,116,.17),transparent 65%)}
+.blob.b2{width:48vw;height:48vw;right:-16vw;top:-10vw;background:radial-gradient(circle at 60% 40%,rgba(34,167,208,.20),transparent 65%)}
+.blob.b3{width:40vw;height:40vw;left:26vw;top:24vw;background:radial-gradient(circle at 50% 50%,rgba(124,92,214,.14),transparent 65%)}
+.blob.b4{width:30vw;height:30vw;right:6vw;top:34vw;background:radial-gradient(circle at 50% 50%,rgba(242,176,30,.22),transparent 65%)}
+.beam{position:absolute;top:-12%;width:34vw;height:120%;pointer-events:none;opacity:.12;transform-origin:50% 0;
+  background:conic-gradient(from 168deg at 50% 0%,transparent 0deg,rgba(242,176,30,.9) 10deg,rgba(225,29,116,.5) 20deg,transparent 32deg);
+  filter:blur(6px);animation:sway 11s ease-in-out infinite alternate}
+.beam.beam-r{right:-6vw;animation-delay:-5s;
+  background:conic-gradient(from 168deg at 50% 0%,transparent 0deg,rgba(34,167,208,.9) 10deg,rgba(124,92,214,.5) 20deg,transparent 32deg)}
+.beam.beam-l{left:-4vw}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
+.floaters{position:absolute;inset:0;pointer-events:none;z-index:1}
+.floater{position:absolute;opacity:.55;animation:drift 14s ease-in-out infinite alternate}
+.floater svg{display:block;filter:drop-shadow(0 6px 14px rgba(74,52,24,.18))}
+.floater.f2{animation-duration:18s;animation-delay:-4s}
+.floater.f3{animation-duration:16s;animation-delay:-8s}
+.floater.f4{animation-duration:20s;animation-delay:-2s}
+.floater.f5{animation-duration:15s;animation-delay:-11s}
+@keyframes drift{from{transform:translate3d(0,0,0) rotate(-6deg)}to{transform:translate3d(26px,-42px,0) rotate(7deg)}}
 
+/* ============ nav ============ */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:101;background:var(--grad-fusion);box-shadow:0 0 10px rgba(225,29,116,.5)}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);
+  background:rgba(247,244,236,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid transparent;transition:border-color .3s,background .3s,box-shadow .3s}
+nav.scrolled{border-bottom-color:var(--line-soft);background:rgba(247,244,236,.94);box-shadow:0 10px 30px -20px rgba(74,52,24,.4)}
+.nav-in{width:min(1240px,94vw);margin:0 auto;height:100%;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;letter-spacing:.02em;font-size:17px}
+.brand:hover{color:var(--ink)}
+.brand .mark{width:30px;height:30px;flex:none;image-rendering:pixelated;border-radius:6px}
+.brand em{font-family:var(--font-display);font-style:italic;font-weight:700;background:linear-gradient(100deg,var(--magenta-ink),var(--amber-ink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;gap:2px;margin-left:auto;align-items:center}
+.nav-links a{color:var(--muted);font-size:13.5px;font-weight:600;letter-spacing:.04em;padding:8px 11px;border-radius:9px;position:relative;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--ink);background:rgba(124,92,214,.1)}
+.nav-links a.active{color:var(--magenta-ink)}
+.nav-links a.active::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:2px;border-radius:2px;background:var(--grad-fusion)}
+.nav-cta{display:flex;align-items:center;gap:8px;margin-left:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);
+  background:linear-gradient(120deg,rgba(225,29,116,.08),rgba(34,167,208,.1));color:var(--ink);font-size:13.5px;font-weight:700;transition:transform .2s,border-color .2s,box-shadow .2s}
+.nav-cta:hover{transform:translateY(-1px);border-color:var(--magenta);box-shadow:0 6px 22px -10px rgba(225,29,116,.45);color:var(--ink)}
+.nav-cta svg{width:16px;height:16px}
+#menuBtn{display:none;margin-left:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;width:40px;height:40px;color:var(--ink);align-items:center;justify-content:center}
+#menuBtn svg{width:20px;height:20px}
+#mobileMenu{display:none;position:fixed;top:var(--nav-h);left:0;right:0;z-index:99;background:rgba(247,244,236,.97);border-bottom:1px solid var(--line);padding:10px 4vw 18px;backdrop-filter:blur(14px)}
+#mobileMenu.open{display:block}
+#mobileMenu a{display:block;padding:11px 10px;color:var(--muted);font-weight:600;border-radius:10px}
+#mobileMenu a:hover,#mobileMenu a.active{color:var(--magenta-ink);background:rgba(124,92,214,.08)}
 
-  <title>Towards Customized Multimodal Role-Play - Chao Tang et al. | Academic Research</title>
-  
-  <!-- Favicon and App Icons -->
-  <link rel="icon" type="image/x-icon" href="static/images/myicon.ico">
-  <link rel="apple-touch-icon" href="static/images/myicon.ico">
-  
-  <!-- Critical CSS - Load synchronously -->
-  <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css">
-  
-  <!-- Non-critical CSS - Load asynchronously -->
-  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  
-  <!-- Fallback for browsers that don't support preload -->
-  <noscript>
-    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
-    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
-    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  </noscript>
-  
-  <!-- Fonts - Optimized loading -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- Defer non-critical JavaScript -->
-  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
-  <script defer src="static/js/fontawesome.all.min.js"></script>
-  <script defer src="static/js/bulma-carousel.min.js"></script>
-  <script defer src="static/js/bulma-slider.min.js"></script>
-  <script defer src="static/js/index.js"></script>
+/* ============ hero ============ */
+header.hero{position:relative;padding:calc(var(--nav-h) + 74px) 0 40px;overflow:hidden}
+.hero .wrap{position:relative;z-index:2}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.08em;
+  padding:6px 13px;border-radius:999px;border:1px solid var(--line);color:var(--dim);background:rgba(255,253,248,.72)}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--acid);box-shadow:0 0 8px rgba(76,175,80,.7);animation:pulse 2.4s ease-in-out infinite}
+.badge.hot{border-color:rgba(225,29,116,.45);color:var(--magenta-ink)}
+.badge.hot .dot{background:var(--magenta);box-shadow:0 0 8px rgba(225,29,116,.6)}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.6}}
+h1.title{font-family:var(--font-display);font-weight:900;font-size:clamp(38px,6.2vw,76px);line-height:1.04;letter-spacing:-.015em;max-width:16em}
+h1.title .grad{font-style:italic;font-weight:700;background:linear-gradient(100deg,#d61f6f,#c2410c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin-top:22px;max-width:62ch;font-size:clamp(16px,1.6vw,19.5px);color:var(--muted)}
+.lede strong{color:var(--ink);font-weight:600}
+.lede .t{color:var(--amber-ink);font-weight:600} .lede .i{color:var(--cyan-ink);font-weight:600}
+.authors{margin-top:30px;max-width:70ch;font-size:15.5px;line-height:2.05;color:var(--muted)}
+.authors a{color:var(--ink);font-weight:600;border-bottom:1px dotted var(--dim);transition:color .2s,border-color .2s}
+.authors a:hover{color:var(--magenta-ink);border-color:var(--magenta)}
+.authors sup{color:var(--amber-ink);font-family:var(--font-mono);font-size:10.5px;margin-left:1px}
+.affils{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.affil{font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surface)}
+.affil b{color:var(--amber-ink);font-family:var(--font-mono);margin-right:6px}
+.intern-note{margin-top:10px;font-size:12.5px;color:var(--dim)}
+.cta-row{display:flex;flex-wrap:wrap;gap:11px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:11px 19px;border-radius:12px;font-weight:700;font-size:14.5px;letter-spacing:.01em;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .18s,box-shadow .18s,border-color .18s,background .18s;position:relative}
+.btn svg{width:17px;height:17px;flex:none}
+.btn:hover{transform:translateY(-2px);border-color:var(--violet);box-shadow:0 10px 26px -14px rgba(124,92,214,.55);color:var(--ink)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--grad-ticket);border:1px solid rgba(176,21,88,.35);color:#33101f;box-shadow:0 10px 28px -14px rgba(225,29,116,.65)}
+.btn.primary:hover{box-shadow:0 14px 34px -14px rgba(225,29,116,.85);color:#33101f}
+.btn.cyan{border-color:rgba(11,114,133,.4);background:linear-gradient(120deg,rgba(34,167,208,.14),rgba(124,92,214,.1))}
+.btn.cyan:hover{border-color:var(--cyan-ink);box-shadow:0 10px 26px -14px rgba(34,167,208,.6)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.stat{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:var(--surface);position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;box-shadow:var(--shadow)}
+.stat:hover{transform:translateY(-3px);box-shadow:0 20px 48px -20px rgba(74,52,24,.36)}
+.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--sc,var(--magenta))}
+.stat .num{font-family:var(--font-display);font-weight:900;font-size:clamp(28px,3.4vw,42px);line-height:1;color:var(--sc,var(--magenta-ink))}
+.stat .num small{font-size:.5em;font-weight:700;margin-left:2px}
+.stat .lbl{margin-top:8px;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.stat:nth-child(1){--sc:var(--magenta-ink)} .stat:nth-child(2){--sc:var(--cyan-ink)}
+.stat:nth-child(3){--sc:var(--amber-ink)} .stat:nth-child(4){--sc:var(--acid-ink)}
 
-  <!-- MathJax for LaTeX-style math rendering -->
-  <script>
-    window.MathJax = {
-      tex: {
-        inlineMath: [['\\(', '\\)'], ['$', '$']]
-      }
-    };
-  </script>
-  <script id="MathJax-script" async
-          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+/* ticker */
+.ticker{position:relative;z-index:2;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);background:var(--surface-2);overflow:hidden;padding:13px 0;margin-top:52px}
+.ticker-track{display:flex;gap:0;width:max-content;animation:tick 34s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker span{display:inline-flex;align-items:center;gap:26px;padding-right:26px;font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.ticker span i{width:7px;height:7px;background:var(--grad-fusion);transform:rotate(45deg);flex:none}
+.ticker span:nth-child(even) i{background:var(--grad-visual)}
+@keyframes tick{to{transform:translateX(-50%)}}
 
-  <!-- Structured Data for Academic Papers -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "ScholarlyArticle",
-    "headline": "Towards Customized Multimodal Role-Play",
-    "description": "Project page for UniCharacter and RoleScape-20, covering customized multimodal role-play with consistent text and image generation.",
-    "author": [
-      "Chao Tang",
-      "Jianzong Wu",
-      "Qingyu Shi",
-      "Ye Tian",
-      "Aixi Zhang",
-      "Hao Jiang",
-      "Jiangning Zhang",
-      "Yunhai Tong"
-    ],
-    "datePublished": "2025-01-01",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Preprint"
-    },
-    "url": "https://tangc03.github.io/UniCharacter.github.io/",
-    "image": "https://tangc03.github.io/UniCharacter.github.io/images/teaser.png",
-    "keywords": ["UniCharacter", "RoleScape-20", "multimodal role-play", "character customization", "image generation"],
-    "abstract": "Unified multimodal understanding and generation models enable richer human-AI interaction. UniCharacter introduces customized multimodal role-play with consistent persona, dialogue style, and visual identity across generated text and images.",
-    "citation": "@article{Tang2025CustomizedRolePlay, title={Towards Customized Multimodal Role-Play}, author={Chao Tang and Jianzong Wu and Qingyu Shi and Ye Tian and Aixi Zhang and Hao Jiang and Jiangning Zhang and Yunhai Tong}, year={2025}}",
-    "isAccessibleForFree": true,
-    "license": "https://creativecommons.org/licenses/by/4.0/",
-    "mainEntity": {
-      "@type": "WebPage",
-      "@id": "https://tangc03.github.io/UniCharacter.github.io/"
-    },
-    "about": [
-      {
-        "@type": "Thing",
-        "name": "Multimodal Role-Play"
-      },
-      {
-        "@type": "Thing", 
-        "name": "Character Customization"
-      }
-    ]
-  }
-  </script>
-  
-  <!-- Website/Organization Structured Data -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "UniCharacter",
-    "url": "https://tangc03.github.io/UniCharacter.github.io/",
-    "logo": "https://tangc03.github.io/UniCharacter.github.io/static/images/myicon.ico",
-    "sameAs": [
-      "https://github.com/Tangc03/UniCharacter.github.io",
-      "https://tangc03.github.io/"
-    ]
-  }
-  </script>
+/* ============ sections ============ */
+section{position:relative;padding:86px 0}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--acc,var(--magenta-ink));margin-bottom:14px}
+.kicker::before{content:"";width:26px;height:2px;background:var(--acc,var(--magenta));box-shadow:0 0 8px var(--acc,var(--magenta))}
+h2{font-family:var(--font-display);font-weight:700;font-size:clamp(29px,4vw,46px);line-height:1.12;letter-spacing:-.01em;max-width:22em}
+h2 em{font-style:italic;color:var(--acc,var(--magenta-ink))}
+.sec-head{margin-bottom:34px}
+.sec-head p.sub{margin-top:14px;color:var(--muted);max-width:70ch}
+section .glowline{position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc,var(--magenta)),transparent);opacity:.45}
+
+/* figure stage cards */
+.stage{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);position:relative;cursor:zoom-in;transition:transform .3s,box-shadow .3s}
+.stage:hover{transform:translateY(-3px);box-shadow:var(--shadow),0 0 0 1px var(--acc,rgba(225,29,116,.4)),0 18px 44px -18px var(--acc,rgba(225,29,116,.4))}
+.stage img{border-radius:9px;width:100%;height:auto}
+.stage .zoomhint{position:absolute;top:20px;right:20px;display:inline-flex;align-items:center;gap:6px;background:rgba(34,26,51,.85);color:#fff;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.08em;padding:6px 10px;border-radius:8px;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;pointer-events:none}
+.stage:hover .zoomhint{opacity:1;transform:translateY(0)}
+.stage .zoomhint svg{width:13px;height:13px}
+figcaption{margin-top:14px;font-size:13.5px;color:var(--dim);line-height:1.6;max-width:95ch}
+figcaption b{color:var(--muted)}
+figure{margin:0}
+
+/* reveal */
+.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in{opacity:1;transform:none}
+.js .reveal.d1{transition-delay:.08s}.js .reveal.d2{transition-delay:.16s}.js .reveal.d3{transition-delay:.24s}
+
+/* abstract */
+.abs-grid{display:grid;grid-template-columns:340px 1fr;gap:44px;align-items:start}
+.abs-side{position:sticky;top:calc(var(--nav-h) + 26px)}
+.tldr{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(165deg,var(--surface),var(--surface-2));padding:24px;box-shadow:var(--shadow)}
+.tldr h3{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;color:var(--amber-ink);margin-bottom:14px}
+.tldr li{list-style:none;display:flex;gap:11px;font-size:14px;color:var(--muted);margin-bottom:12px;line-height:1.55}
+.tldr li:last-child{margin-bottom:0}
+.tldr li i{flex:none;width:8px;height:8px;margin-top:7px;transform:rotate(45deg);background:var(--grad-fusion)}
+.tldr li:nth-child(2) i{background:var(--grad-visual)}
+.tldr li:nth-child(3) i{background:linear-gradient(120deg,var(--amber),var(--acid))}
+.tldr li b{color:var(--ink)}
+.abstract-body{font-size:16.5px;color:var(--muted);line-height:1.85}
+.abstract-body p+p{margin-top:16px}
+.abstract-body mark{background:linear-gradient(transparent 58%,rgba(225,29,116,.22) 58%);color:var(--ink);font-weight:600;padding:0 2px}
+.abstract-body mark.cy{background:linear-gradient(transparent 58%,rgba(34,167,208,.26) 58%)}
+.abstract-body mark.am{background:linear-gradient(transparent 58%,rgba(242,176,30,.34) 58%)}
+.abstract-body strong{color:var(--ink)}
+
+/* capability cards */
+.cap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
+.cap{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--surface);position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;box-shadow:var(--shadow)}
+.cap::after{content:"";position:absolute;inset:auto -30% -55% -30%;height:70%;background:radial-gradient(closest-side,var(--cc),transparent 70%);opacity:.1;transition:opacity .3s}
+.cap:hover{transform:translateY(-4px);border-color:var(--cc);box-shadow:0 18px 42px -20px var(--cc)}
+.cap:hover::after{opacity:.2}
+.cap .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--cc) 12%,#fff);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);margin-bottom:16px}
+.cap .ic svg{width:21px;height:21px;stroke:var(--cc)}
+.cap h3{font-family:var(--font-display);font-size:20px;font-weight:700;margin-bottom:8px}
+.cap p{font-size:13.5px;color:var(--muted);line-height:1.6}
+.cap .formula{margin-top:14px;font-family:var(--font-mono);font-size:11.5px;color:var(--cc);background:var(--surface-2);border:1px dashed color-mix(in srgb,var(--cc) 45%,transparent);border-radius:9px;padding:8px 10px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.cap .formula::-webkit-scrollbar{display:none}
+.cap .formula sub,.mixformula sub,.hint sub{font-size:.72em;line-height:0}
+.mc{font-family:var(--font-display);font-style:italic;font-weight:600;letter-spacing:0}
+.cal{font-family:var(--font-display);font-style:italic;font-weight:600}
+.cap .tag{position:absolute;top:18px;right:18px;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--cc);opacity:.9}
+.cap.c1{--cc:var(--magenta-ink)} .cap.c2{--cc:var(--cyan-ink)} .cap.c3{--cc:var(--amber-ink)} .cap.c4{--cc:var(--acid-ink)}
+
+/* tables */
+.table-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+thead th{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+tbody td{padding:12px 16px;border-bottom:1px solid var(--line-soft);color:var(--muted);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(124,92,214,.06)}
+td.name{color:var(--ink);font-weight:600;white-space:nowrap}
+tr.ours{background:linear-gradient(90deg,rgba(225,29,116,.09),rgba(242,176,30,.1));position:relative}
+tr.ours:hover{background:linear-gradient(90deg,rgba(225,29,116,.14),rgba(242,176,30,.15))}
+tr.ours td{color:var(--ink);border-top:1px solid rgba(225,29,116,.35)}
+tr.ours td.name{color:var(--magenta-ink)}
+.yes,.no{display:inline-flex;width:22px;height:22px;border-radius:7px;align-items:center;justify-content:center}
+.yes{background:rgba(76,175,80,.14);border:1px solid rgba(21,128,61,.4)}
+.yes svg{width:12px;height:12px;stroke:var(--acid-ink)}
+.no{background:rgba(214,69,69,.1);border:1px solid rgba(214,69,69,.35)}
+.no svg{width:11px;height:11px;stroke:var(--danger)}
+.best{color:var(--amber-ink);font-weight:700;background:rgba(242,176,30,.2);border-radius:6px;padding:2px 7px;font-family:var(--font-mono);font-size:12.5px}
+.second{color:var(--cyan-ink);font-weight:600;border-bottom:1px solid rgba(11,114,133,.55);font-family:var(--font-mono);font-size:12.5px}
+.num-cell{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap}
+.tbl-note{padding:12px 16px;font-size:12px;color:var(--dim);border-top:1px solid var(--line-soft);background:var(--surface-2)}
+.tbl-note .best,.tbl-note .second{font-size:11px}
+.group-th{color:var(--acc,var(--magenta-ink))!important}
+
+/* video theater */
+.theater{border:1px solid var(--line);border-radius:20px;padding:14px;background:var(--surface);box-shadow:var(--shadow);position:relative}
+.theater::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(120deg,rgba(225,29,116,.55),transparent 30%,transparent 70%,rgba(34,167,208,.55));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.marquee-lights{display:flex;justify-content:center;gap:14px;padding:4px 0 12px}
+.marquee-lights i{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px rgba(242,176,30,.8);animation:blink 1.6s ease-in-out infinite}
+.marquee-lights i:nth-child(2n){animation-delay:.4s;background:var(--magenta);box-shadow:0 0 8px rgba(225,29,116,.7)}
+.marquee-lights i:nth-child(3n){animation-delay:.8s;background:var(--cyan);box-shadow:0 0 8px rgba(34,167,208,.7)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.video-frame{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-facade{position:absolute;inset:0;width:100%;border:0;padding:0;background:linear-gradient(140deg,#2a2140,#160f2c);display:block;overflow:hidden}
+.video-facade img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88;transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .4s}
+.video-facade::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,15,44,.1),rgba(22,15,44,.72) 88%)}
+.video-facade:hover img{transform:scale(1.04);opacity:.98}
+.video-facade .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;background:var(--grad-ticket);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(225,29,116,.25),0 18px 50px -12px rgba(225,29,116,.7);z-index:2;transition:transform .25s,box-shadow .25s}
+.video-facade:hover .play{transform:translate(-50%,-50%) scale(1.08);box-shadow:0 0 0 14px rgba(225,29,116,.3),0 22px 60px -12px rgba(225,29,116,.85)}
+.video-facade .play svg{width:32px;height:32px;fill:#33101f;margin-left:5px}
+.video-facade .vtitle{position:absolute;left:22px;bottom:18px;z-index:2;text-align:left;color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em}
+.video-facade .vtitle small{display:block;font-family:var(--font-mono);font-weight:600;font-size:11px;letter-spacing:.18em;color:var(--amber-soft);margin-bottom:5px}
+.video-facade:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+.theater-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 6px 2px;font-size:12.5px;color:var(--dim)}
+.theater-foot a{font-weight:700}
+
+/* dataset */
+.cat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:30px 0 34px}
+.cat{border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;background:var(--surface);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.cat .n{font-family:var(--font-display);font-weight:900;font-size:38px;line-height:1;color:var(--cc)}
+.cat .t{font-weight:700;font-size:15px;margin-top:6px}
+.cat .d{font-size:12.5px;color:var(--dim);margin-top:4px}
+.cat .bar{margin-top:14px;height:6px;border-radius:4px;background:var(--paper-2);overflow:hidden}
+.cat .bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--cc),color-mix(in srgb,var(--cc) 55%,#fff));transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.cat.in .bar i{width:var(--w)}
+.cat.h{--cc:var(--amber-ink);--w:45%} .cat.a{--cc:var(--acid-ink);--w:20%} .cat.an{--cc:var(--magenta-ink);--w:35%}
+.pipe-note{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
+.chip{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.06em;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
+.chip b{color:var(--cyan-ink)}
+
+/* method */
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0}
+.stagecard{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:var(--surface);position:relative;overflow:hidden;transition:transform .25s,border-color .25s;box-shadow:var(--shadow)}
+.stagecard:hover{transform:translateY(-3px);border-color:var(--cc)}
+.stagecard .step{font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;color:var(--cc);margin-bottom:10px}
+.stagecard h3{font-family:var(--font-display);font-size:25px;font-weight:700;margin-bottom:10px}
+.stagecard h3 span{color:var(--cc)}
+.stagecard p{font-size:14px;color:var(--muted)}
+.stagecard ul{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.stagecard ul li{list-style:none;font-family:var(--font-mono);font-size:11.5px;padding:6px 11px;border-radius:8px;border:1px solid color-mix(in srgb,var(--cc) 40%,transparent);color:var(--cc);background:color-mix(in srgb,var(--cc) 8%,#fff)}
+.stagecard.s1{--cc:var(--amber-ink)} .stagecard.s2{--cc:var(--magenta-ink)}
+.stagecard .bignum{position:absolute;right:14px;top:2px;font-family:var(--font-display);font-weight:900;font-size:96px;line-height:1;color:var(--cc);opacity:.1;pointer-events:none}
+
+/* reward recipe (static) */
+.recipe{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:28px;box-shadow:var(--shadow);margin:34px 0}
+.recipe-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;margin-bottom:6px}
+.recipe-head h3{font-family:var(--font-display);font-size:24px;font-weight:700}
+.recipe-head .hint{font-size:12.5px;color:var(--dim)}
+.recipe-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;margin-top:20px;align-items:start}
+.mixbar{height:26px;border-radius:9px;overflow:hidden;display:flex;border:1px solid var(--line);background:var(--paper-2)}
+.mixbar i{display:block;height:100%}
+.mixbar i.m1{background:linear-gradient(180deg,var(--magenta-soft),var(--magenta))}
+.mixbar i.m2{background:linear-gradient(180deg,var(--cyan-soft),var(--cyan))}
+.mixbar i.m3{background:linear-gradient(180deg,#9edc9f,var(--acid))}
+.mixbar i.m4{background:linear-gradient(180deg,var(--amber-soft),var(--amber))}
+.mixlegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.mixlegend span{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.mixlegend i{width:9px;height:9px;border-radius:3px}
+.mixformula{margin-top:18px;font-family:var(--font-mono);font-size:13px;color:var(--ink);background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;line-height:1.9;overflow-x:auto}
+.mixformula .w1{color:var(--magenta-ink);font-weight:600}.mixformula .w2{color:var(--cyan-ink);font-weight:600}.mixformula .w3{color:var(--acid-ink);font-weight:600}.mixformula .w4{color:var(--amber-ink);font-weight:600}
+.reward-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.rc{border:1px solid var(--line);border-radius:13px;padding:16px;background:var(--surface-2);transition:border-color .2s,transform .2s}
+.rc:hover{border-color:var(--cc);transform:translateY(-2px)}
+.rc h4{font-family:var(--font-mono);font-size:13px;color:var(--cc);margin-bottom:7px}
+.rc p{font-size:12.5px;color:var(--muted);line-height:1.55}
+.rc.r1{--cc:var(--magenta-ink)}.rc.r2{--cc:var(--cyan-ink)}.rc.r3{--cc:var(--acid-ink)}.rc.r4{--cc:var(--amber-ink)}
+
+/* results tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:9px 17px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:13px;font-weight:700;transition:all .2s}
+.tab:hover{color:var(--ink);border-color:var(--violet)}
+.tab.active{background:var(--grad-ticket);color:#33101f;border-color:rgba(176,21,88,.35);box-shadow:0 8px 22px -12px rgba(225,29,116,.6)}
+.tabpanel{display:none}
+.tabpanel.active{display:block;animation:fadein .4s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.delta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.delta{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--surface);box-shadow:var(--shadow)}
+.delta .k{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.delta .v{margin-top:8px;font-family:var(--font-display);font-weight:900;font-size:27px;color:var(--acid-ink)}
+.delta .v small{font-size:14px;color:var(--dim);font-weight:600;font-family:var(--font-body)}
+.delta .d{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.delta .arrow{color:var(--acid-ink);font-weight:700}
+
+/* gallery + bibtex */
+.gallery-cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:26px}
+.bib-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
+.bib-head{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line-soft);background:var(--surface-2)}
+.bib-head .dots{display:flex;gap:6px}
+.bib-head .dots i{width:10px;height:10px;border-radius:50%}
+.bib-head .dots i:nth-child(1){background:var(--danger)}.bib-head .dots i:nth-child(2){background:var(--amber)}.bib-head .dots i:nth-child(3){background:var(--acid)}
+.bib-head .fname{font-family:var(--font-mono);font-size:12px;color:var(--dim)}
+#copyBtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;transition:all .2s}
+#copyBtn:hover{border-color:var(--acid-ink);color:var(--acid-ink);transform:translateY(-1px)}
+#copyBtn svg{width:14px;height:14px}
+pre.bib{padding:20px 22px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.75;color:var(--muted)}
+pre.bib .k{color:var(--magenta-ink);font-weight:600} pre.bib .f{color:var(--cyan-ink)} pre.bib .v{color:var(--amber-ink)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);z-index:120;background:var(--surface);border:1px solid var(--acid-ink);color:var(--acid-ink);font-weight:700;font-size:13.5px;padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 12px 34px -14px rgba(21,128,61,.5)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* footer */
+footer{border-top:1px solid var(--line-soft);padding:56px 0 40px;background:linear-gradient(180deg,transparent,var(--surface-2));position:relative}
+.foot-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:start}
+footer h4{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.star-img{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+.foot-note{font-size:13px;color:var(--dim);line-height:1.8}
+.foot-note a{color:var(--muted);border-bottom:1px dotted var(--dim)}
+.foot-note a:hover{color:var(--magenta-ink)}
+#toTop{position:fixed;right:22px;bottom:22px;z-index:90;width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:rgba(255,253,248,.92);color:var(--muted);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:all .3s;backdrop-filter:blur(8px);box-shadow:var(--shadow)}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{color:var(--magenta-ink);border-color:var(--magenta);transform:translateY(-3px)}
+#toTop svg{width:18px;height:18px}
+
+/* lightbox: house lights down for figure viewing */
+#lightbox{position:fixed;inset:0;z-index:130;background:rgba(24,16,36,.92);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+#lightbox.open{display:flex}
+#lbStage{flex:1;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:none}
+#lbStage.dragging{cursor:grabbing}
+#lbImg{max-width:94%;max-height:82vh;border-radius:10px;background:#fff;box-shadow:0 30px 90px -30px #000;transform-origin:center center;user-select:none;-webkit-user-drag:none;transition:transform .12s ease-out}
+#lbCap{color:#d6cfe6;font-size:13px;max-width:90ch;text-align:center;padding:12px 10px 4px}
+.lb-bar{display:flex;gap:8px;padding:10px 0 4px}
+.lb-bar button,#lbClose{width:40px;height:40px;border-radius:11px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.lb-bar button:hover,#lbClose:hover{border-color:var(--magenta-soft);color:var(--magenta-soft)}
+.lb-bar button svg,#lbClose svg{width:17px;height:17px}
+#lbClose{position:absolute;top:18px;right:18px;width:44px;height:44px}
+.lb-tip{font-family:var(--font-mono);font-size:11px;color:#a79ec4;letter-spacing:.08em;padding-bottom:6px}
+
+/* ============ responsive ============ */
+@media (max-width:1020px){
+  .cap-grid,.reward-cards{grid-template-columns:repeat(2,1fr)}
+  .abs-grid{grid-template-columns:1fr}
+  .abs-side{position:static}
+  .recipe-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .nav-links{display:none}
+  #menuBtn{display:flex}
+  .nav-cta{margin-left:0}
+  .nav-cta .txt{display:none}
+  .stages{grid-template-columns:1fr}
+  .delta-row{grid-template-columns:1fr}
+  .cat-row{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  body{font-size:15.5px}
+  section{padding:64px 0}
+  .cap-grid,.reward-cards{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:14px 16px}
+  .cta-row .btn{flex:1 1 44%;justify-content:center}
+  h1.title{font-size:clamp(32px,9vw,44px)}
+  .authors{font-size:14px}
+  .stage{padding:8px}
+  .recipe{padding:20px}
+}
+</style>
 </head>
 <body>
+<div class="grain" aria-hidden="true"></div>
+<div id="progress" aria-hidden="true"></div>
 
-
-  <!-- Scroll to Top Button -->
-  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
-    <i class="fas fa-chevron-up"></i>
-  </button>
-
-  <!-- More Works Dropdown -->
-  <div class="more-works-container">
-    <button class="more-works-btn" onclick="toggleMoreWorks()" title="View More Works">
-      <i class="fas fa-flask"></i>
-      More Works
-      <i class="fas fa-chevron-down dropdown-arrow"></i>
+<nav id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top" aria-label="UniCharacter home">
+      <img class="mark" src="images/favicon.ico" alt="" width="30" height="30">
+      Uni<em>Character</em>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#overview">Overview</a>
+      <a href="#task">Task</a>
+      <a href="#dataset">Dataset</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#bibtex">Citation</a>
+    </div>
+    <button id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <div class="more-works-dropdown" id="moreWorksDropdown">
-      <div class="dropdown-header">
-        <h4>View More Works</h4>
-        <button class="close-btn" onclick="toggleMoreWorks()">
-          <i class="fas fa-times"></i>
+    <a class="nav-cta" href="https://github.com/Tangc03/UniCharacter" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span class="txt">Code</span>
+    </a>
+  </div>
+</nav>
+<div id="mobileMenu">
+  <a href="#overview">Overview</a><a href="#task">Task</a><a href="#dataset">Dataset</a><a href="#method">Method</a><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="#bibtex">Citation</a>
+</div>
+
+<header class="hero" id="top">
+  <div class="aurora" aria-hidden="true">
+    <div class="blob b1" data-depth="0.10"></div>
+    <div class="blob b2" data-depth="0.16"></div>
+    <div class="blob b3" data-depth="0.07"></div>
+    <div class="blob b4" data-depth="0.13"></div>
+    <div class="beam beam-l"></div>
+    <div class="beam beam-r"></div>
+  </div>
+  <div class="floaters" aria-hidden="true">
+    <span class="floater f1" style="left:6%;top:24%"><svg width="46" height="40" viewBox="0 0 46 40" fill="none"><path d="M4 4h30a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H16l-8 7v-7H4a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" stroke="#e11d74" stroke-width="2"/><path d="M10 13h22M10 19h14" stroke="#e11d74" stroke-width="2" stroke-linecap="round"/></svg></span>
+    <span class="floater f2" style="right:9%;top:18%"><svg width="44" height="38" viewBox="0 0 44 38" fill="none"><rect x="2" y="2" width="40" height="34" rx="5" stroke="#0891b2" stroke-width="2"/><circle cx="14" cy="13" r="4" stroke="#0891b2" stroke-width="2"/><path d="M6 30l10-10 7 7 6-6 9 9" stroke="#0891b2" stroke-width="2" stroke-linejoin="round"/></svg></span>
+    <span class="floater f3" style="left:14%;bottom:16%"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><path d="M20 3l4.6 10.4L36 15l-8.6 7.6L30 34l-10-6.2L10 34l2.6-11.4L4 15l11.4-1.6z" stroke="#d99a06" stroke-width="2" stroke-linejoin="round"/></svg></span>
+    <span class="floater f4" style="right:16%;bottom:24%"><svg width="46" height="40" viewBox="0 0 46 40" fill="none"><path d="M4 4h30a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H16l-8 7v-7H4a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" stroke="#7c5cd6" stroke-width="2"/><circle cx="14" cy="16" r="2" fill="#7c5cd6"/><circle cx="22" cy="16" r="2" fill="#7c5cd6"/><circle cx="30" cy="16" r="2" fill="#7c5cd6"/></svg></span>
+    <span class="floater f5" style="left:46%;top:12%"><svg width="34" height="34" viewBox="0 0 34 34" fill="none"><path d="M17 2l3.8 8.6L30 12l-7 6.2 2.2 9.3L17 22.4 8.8 27.5 11 18.2 4 12l9.2-1.4z" stroke="#3f9e44" stroke-width="2" stroke-linejoin="round"/></svg></span>
+  </div>
+  <div class="wrap">
+    <div class="badges reveal in">
+      <span class="badge hot"><span class="dot"></span>arXiv:2605.08129</span>
+      <span class="badge"><span class="dot"></span>Preprint · 2026</span>
+      <span class="badge">CMRP · New Task</span>
+      <span class="badge">RoleScape-20 · New Dataset</span>
+    </div>
+    <h1 class="title reveal in">Towards Customized<br><span class="grad">Multimodal Role-Play</span></h1>
+    <p class="lede reveal in d1"><strong>UniCharacter</strong> turns a unified multimodal model into a living character — <span class="t">one persona and voice</span>, <span class="i">one face and visual identity</span>, consistent across every word it speaks and every image it generates.</p>
+    <p class="authors reveal in d2">
+      <a href="https://tangc03.github.io/" target="_blank" rel="noopener">Chao Tang</a><sup>1,2</sup>,
+      <a href="https://jianzongwu.github.io/" target="_blank" rel="noopener">Jianzong Wu</a><sup>1,2</sup>,
+      <a href="https://github.com/Shi-qingyu" target="_blank" rel="noopener">Qingyu Shi</a><sup>1</sup>,
+      Jason Li<sup>3</sup>,
+      <a href="https://tyfeld.github.io/" target="_blank" rel="noopener">Ye Tian</a><sup>1,2</sup>,
+      <a href="https://scholar.google.com.hk/citations?user=hNTP47EAAAAJ&hl=en" target="_blank" rel="noopener">Aixi Zhang</a><sup>2</sup>,
+      <a href="https://scholar.google.com/citations?user=0TvdOEcAAAAJ&hl=en" target="_blank" rel="noopener">Hao Jiang</a><sup>2</sup>,
+      Peipei Huang<sup>2</sup>,
+      <a href="https://scholar.google.com/citations?user=2hA4X9wAAAAJ&hl=en" target="_blank" rel="noopener">Jiangning Zhang</a><sup>4</sup>,
+      <a href="https://scholar.google.com/citations?user=T4gqdPkAAAAJ" target="_blank" rel="noopener">Yunhai Tong</a><sup>1</sup>
+    </p>
+    <div class="affils reveal in d2">
+      <span class="affil"><b>1</b>Peking University</span>
+      <span class="affil"><b>2</b>Taobao &amp; Tmall Group of Alibaba</span>
+      <span class="affil"><b>3</b>Nanyang Technological University</span>
+      <span class="affil"><b>4</b>Zhejiang University</span>
+    </div>
+    <p class="intern-note reveal in d2">Work done as interns at Taobao &amp; Tmall Group of Alibaba.</p>
+    <div class="cta-row reveal in d3">
+      <a class="btn primary" href="https://arxiv.org/abs/2605.08129" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Paper</a>
+      <a class="btn" href="https://github.com/Tangc03/UniCharacter" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+      <a class="btn cyan" href="https://huggingface.co/datasets/Tangc03/RoleScape20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>Dataset</a>
+      <a class="btn cyan" href="https://huggingface.co/Tangc03/UniCharacter" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>Models</a>
+      <a class="btn" href="https://youtu.be/EVWa3bflwkA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 6.4a3 3 0 0 0-2.1-2.1C18.5 3.8 12 3.8 12 3.8s-6.5 0-8.4.5A3 3 0 0 0 1.5 6.4 31 31 0 0 0 1 12a31 31 0 0 0 .5 5.6 3 3 0 0 0 2.1 2.1c1.9.5 8.4.5 8.4.5s6.5 0 8.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23 12a31 31 0 0 0-.5-5.6z"/><path d="M9.8 15.1l5.2-3.1-5.2-3.1z"/></svg>Video</a>
+      <a class="btn" href="index-supplement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Supplementary</a>
+    </div>
+    <div class="stats reveal in d3">
+      <div class="stat"><div class="num"><span data-count="20">0</span></div><div class="lbl">Characters in RoleScape-20</div></div>
+      <div class="stat"><div class="num"><span data-count="10">0</span></div><div class="lbl">Reference images per character</div></div>
+      <div class="stat"><div class="num">~<span data-count="100">0</span><small>h</small></div><div class="lbl">GPU hours per character</div></div>
+      <div class="stat"><div class="num"><span data-count="5">0</span></div><div class="lbl">Unified tasks in one model</div></div>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack">
+      <span>Multimodal Role-Play<i></i></span><span>T2I Generation<i></i></span><span>Knowledge QA<i></i></span><span>Visual QA<i></i></span><span>Unified-SFT<i></i></span><span>Character-GRPO<i></i></span><span>RoleScape-20<i></i></span><span>Cross-Modal Consistency<i></i></span>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ================= OVERVIEW ================= -->
+<section id="overview" style="--acc:var(--magenta-ink)">
+  <div class="glowline"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Overview</span>
+      <h2>One character, <em>every modality</em></h2>
+      <p class="sub">From a textual profile, a handful of reference images and example dialogues, UniCharacter internalizes a persona and keeps it coherent across role-play chat, image generation, and question answering.</p>
+    </div>
+    <figure class="reveal">
+      <div class="stage" data-lightbox data-cap="Figure 1 — UniCharacter capabilities: multimodal role-play, T2I generation, Knowledge QA and VQA, all grounded in a single character profile (Rin Tohsaka).">
+        <img src="images/teaser.png" alt="Teaser: UniCharacter performs multimodal role-play, T2I generation, Knowledge QA and VQA for the character Rin Tohsaka from a single profile." width="6400" height="2929" loading="eager">
+        <span class="zoomhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>CLICK TO ZOOM</span>
+      </div>
+      <figcaption><b>Figure 1.</b> Demonstration of UniCharacter's capabilities. The model uses a character profile to stay consistent across integrated tasks. The core innovation is <b>Multimodal Role-Play</b>: a coherent textual response paired with an image reflecting the character's emotion — supplemented by T2I generation, Knowledge QA and VQA.</figcaption>
+    </figure>
+
+    <div class="abs-grid" style="margin-top:64px">
+      <div class="abs-side reveal">
+        <span class="kicker">Abstract</span>
+        <h2 style="font-size:clamp(26px,3vw,36px)">Why <em>role-play</em> needs both modalities</h2>
+        <div class="tldr" style="margin-top:22px">
+          <h3>TL;DR</h3>
+          <ul>
+            <li><i></i><span><b>New task + dataset.</b> Customized Multimodal Role-Play (CMRP) and RoleScape-20, the first multimodal role-play dataset.</span></li>
+            <li><i></i><span><b>Two-stage recipe.</b> Unified-SFT then Character-GRPO align persona, style and visual identity from only 10 images.</span></li>
+            <li><i></i><span><b>Strong results.</b> Beats DreamBooth, UniCTokens and Qwen2.5-VL+TP on role consistency, fidelity and cross-modal alignment.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="abstract-body reveal d1">
+        <p>Unified multimodal understanding and generation models enable richer human–AI interaction, yet jointly customizing a character's <mark class="am">persona</mark>, <mark class="am">dialogue style</mark>, and <mark class="cy">visual identity</mark> while maintaining cross-modal consistency remains largely unexplored. To mitigate this gap, we introduce a new task, <strong>Customized Multimodal Role-Play (CMRP)</strong>.</p>
+        <p>We construct the <mark>RoleScape-20 dataset</mark> comprising 20 characters, including training and evaluation data that cover persona, stylistic descriptions, visual/expressive cues, and text–image interactions. Building on a unified model, we devise <mark>UniCharacter</mark>, a two-stage framework of <strong>Unified Supervised Finetuning (Unified-SFT)</strong> and <strong>character-specific group relative policy optimization (Character-GRPO)</strong>.</p>
+        <p>Given only <mark class="cy">10 images</mark> plus interaction examples, the model acquires the target character with coherent persona, style, and visual identity across generated text and images, in about <mark class="am">100 GPU hours</mark>. Experiments on RoleScape-20 show that our method substantially outperforms prior approaches, and ablations validate our cross-modal consistency design and few-shot customization strategy.</p>
+        <p>We argue that CMRP, coupled with unified modeling, provides a basis for next-generation characterful and immersive interactive agents. Code is available at <a href="https://github.com/Tangc03/UniCharacter" target="_blank" rel="noopener">github.com/Tangc03/UniCharacter</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TASK ================= -->
+<section id="task" style="--acc:var(--cyan-ink)">
+  <div class="glowline"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">The CMRP Task</span>
+      <h2>Four capabilities, <em>one identity</em></h2>
+      <p class="sub">A character is a triplet <b class="mc">C</b> = {profile <b class="mc">P</b>, core images <b class="mc">I</b>, reference dialogues <b class="mc">D</b>}. At inference it is internalized into the weights θ — every response below is conditioned on it.</p>
+    </div>
+    <div class="cap-grid">
+      <div class="cap c1 reveal"><span class="tag">PRIMARY</span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><rect x="14" y="10" width="9" height="8" rx="2"/><path d="M16.5 16l2-2 1.5 1.5 1.5-1.5 1.5 2"/></svg></div>
+        <h3>Multimodal Role-Play</h3>
+        <p>Answers in character with a paired image: persona-consistent language and visual identity in a single turn.</p>
+        <div class="formula">(R<sub>m</sub>, I<sub>m</sub>) ~ P(R, I | Q<sub>u</sub>, <b class="mc">C</b>; θ)</div>
+      </div>
+      <div class="cap c2 reveal d1"><span class="tag">GENERATION</span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5-11 11"/></svg></div>
+        <h3>T2I Generation</h3>
+        <p>Turns a scene instruction into a high-quality image that keeps the character's visual identity.</p>
+        <div class="formula">I<sub>j</sub> ~ P(I | C<sub>j</sub>, <b class="mc">C</b>; θ)</div>
+      </div>
+      <div class="cap c3 reveal d2"><span class="tag">MEMORY</span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg></div>
+        <h3>Knowledge QA</h3>
+        <p>Recalls and reasons over the character's life, traits and history from the textual profile.</p>
+        <div class="formula">A<sub>k</sub> ~ P(A | Q<sub>k</sub>, <b class="mc">C</b>; θ)</div>
+      </div>
+      <div class="cap c4 reveal d3"><span class="tag">PERCEPTION</span>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Visual QA</h3>
+        <p>Answers fine-grained questions about reference images — expressions, poses, attributes.</p>
+        <div class="formula">A<sub>v</sub> ~ P(A | I<sub>ref</sub>, Q<sub>v</sub>, <b class="mc">C</b>; θ)</div>
+      </div>
+    </div>
+
+    <div class="table-card reveal" style="margin-top:40px">
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Method</th><th>Text Role-Play</th><th>Multimodal Role-Play</th><th>T2I Generation</th><th>Knowledge QA</th><th>VQA</th></tr></thead>
+          <tbody>
+            <tr><td class="name">CharacterLLM</td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td></tr>
+            <tr><td class="name">DreamBooth</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td></tr>
+            <tr><td class="name">Yo'LLaVA</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td></tr>
+            <tr><td class="name">MyVLM</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td></tr>
+            <tr><td class="name">Yo'Chameleon</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td></tr>
+            <tr><td class="name">UniCTokens</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td></tr>
+            <tr class="ours"><td class="name">UniCharacter (Ours)</td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-note">Table 1 — Capability coverage of UniCharacter vs. recent customization works. Only UniCharacter covers all five capabilities in a single model.</div>
+    </div>
+
+    <div class="theater reveal" style="margin-top:44px">
+      <div class="marquee-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="video-frame" id="videoFrame">
+        <button class="video-facade" id="videoFacade" aria-label="Play the UniCharacter video presentation">
+          <img src="https://i.ytimg.com/vi/EVWa3bflwkA/maxresdefault.jpg" alt="" loading="lazy" onerror="if(this.dataset.fb){this.style.display='none'}else{this.dataset.fb='1';this.src='https://i.ytimg.com/vi/EVWa3bflwkA/hqdefault.jpg'}">
+          <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+          <span class="vtitle"><small>VIDEO PRESENTATION</small>UniCharacter — characters that speak and show themselves</span>
         </button>
       </div>
-      <div class="works-list">
-        <a href="https://jianzongwu.github.io/projects/diffsensei/" class="work-item" target="_blank">
-          <div class="work-info">
-            <h5>DiffSensei: Bridging Multi-Modal LLMs and Diffusion Models for Customized Manga Generation</h5>
-            <p>An innovative framework for generating manga with dynamic multi-character control, integrating diffusion-based image generation with multimodal large language models.</p>
-            <span class="work-venue">CVPR 2025</span>
+      <div class="theater-foot">
+        <span>Click the stage to roll the presentation.</span>
+        <a href="https://youtu.be/EVWa3bflwkA" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DATASET ================= -->
+<section id="dataset" style="--acc:var(--cyan-ink)">
+  <div class="glowline"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">RoleScape-20</span>
+      <h2>The first <em>multimodal role-play</em> dataset</h2>
+      <p class="sub">20 diverse characters, each with a textual profile, 5–15 reference images and 150–250 role-playing dialogues — plus thinking processes, generation instructions, and paired knowledge / visual QA.</p>
+    </div>
+    <div class="cat-row">
+      <div class="cat h reveal"><div class="n">9</div><div class="t">Human characters</div><div class="d">Real-world figures, mostly from movies &amp; TV series</div><div class="bar"><i></i></div></div>
+      <div class="cat a reveal d1"><div class="n">4</div><div class="t">Animal characters</div><div class="d">Expressive animal personas with visual cues</div><div class="bar"><i></i></div></div>
+      <div class="cat an reveal d2"><div class="n">7</div><div class="t">Anime &amp; game characters</div><div class="d">Stylized identities from anime and games</div><div class="bar"><i></i></div></div>
+    </div>
+    <figure class="reveal">
+      <div class="stage" data-lightbox data-cap="Figure 2 — RoleScape-20 data overview: 9 human, 4 animal and 7 anime characters with profiles, reference images and multimodal annotations.">
+        <img src="images/data_overview.png" alt="RoleScape-20 data overview across human, animal and anime characters." width="4686" height="2267" loading="lazy">
+        <span class="zoomhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>CLICK TO ZOOM</span>
+      </div>
+      <figcaption><b>Figure 2.</b> RoleScape-20 overview — 9 human, 4 animal and 7 anime characters, each with profile, reference images, dialogues and fine-grained multimodal annotations.</figcaption>
+    </figure>
+
+    <div class="table-card reveal" style="margin-top:44px">
+      <div class="table-scroll">
+        <table style="min-width:900px">
+          <thead><tr><th>Dataset</th><th>Modality</th><th>#Chars</th><th>#Img/Char</th><th>#Dialogues</th><th>Role-Play</th><th>Knowl. QA</th><th>VQA</th><th>Char. Images</th><th>MM Role-Play</th><th>Thinking</th></tr></thead>
+          <tbody>
+            <tr><td class="name">CharacterLLM</td><td>Text</td><td class="num-cell">9</td><td class="num-cell">–</td><td class="num-cell">1.6K</td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td></tr>
+            <tr><td class="name">ChatHaruhi-54K</td><td>Text</td><td class="num-cell">32</td><td class="num-cell">–</td><td class="num-cell">1.7K</td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td></tr>
+            <tr><td class="name">DreamBooth</td><td>Image</td><td class="num-cell">30</td><td class="num-cell">3–5</td><td class="num-cell">–</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td></tr>
+            <tr><td class="name">Yo'LLaVA</td><td>Image+Text</td><td class="num-cell">40</td><td class="num-cell">5–10</td><td class="num-cell">–</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td></tr>
+            <tr><td class="name">MyVLM</td><td>Image+Text</td><td class="num-cell">30</td><td class="num-cell">10</td><td class="num-cell">–</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td></tr>
+            <tr><td class="name">UnifyBench</td><td>Image+Text</td><td class="num-cell">20</td><td class="num-cell">5–10</td><td class="num-cell">–</td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td><td><span class="no"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></td></tr>
+            <tr class="ours"><td class="name">RoleScape-20 (Ours)</td><td>Image+Text</td><td class="num-cell">20</td><td class="num-cell">5–15</td><td class="num-cell">150–250</td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td><td><span class="yes"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-note">Table 2 — RoleScape-20 vs. related datasets. It is the first to combine role-play dialogues, knowledge QA, VQA, character images, paired multimodal role-play data and explicit thinking processes. ~200 VQA and ~100 knowledge QA pairs per character.</div>
+    </div>
+
+    <div class="pipe-note reveal">
+      <span class="chip">Stage 1 · <b>Qwen3</b> dialogue expansion</span>
+      <span class="chip">Stage 2 · <b>GPT-4o</b> thinking + instruction</span>
+      <span class="chip">Stage 3 · <b>LLM</b> knowledge QA</span>
+      <span class="chip">Stage 4 · <b>Qwen3-VL</b> visual QA</span>
+      <span class="chip">All annotations <b>manually verified</b></span>
+    </div>
+    <figure class="reveal">
+      <div class="stage" data-lightbox data-cap="Figure 3 — RoleScape-20 construction pipeline: raw dialogues, images and profiles become role-play dialogues, T2I pairs, Knowledge QA and VQA.">
+        <img src="images/data_pipeline.png" alt="Data construction pipeline of RoleScape-20: raw character materials processed into multimodal role-play dialogues, T2I pairs, Knowledge QA and VQA." width="13416" height="4913" loading="lazy">
+        <span class="zoomhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>CLICK TO ZOOM</span>
+      </div>
+      <figcaption><b>Figure 3.</b> Data construction pipeline. Raw character materials (dialogues, images, profiles) are processed into multimodal role-play dialogues, T2I generation pairs, Knowledge QA and VQA pairs.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= METHOD ================= -->
+<section id="method" style="--acc:var(--amber-ink)">
+  <div class="glowline"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">UniCharacter Framework</span>
+      <h2>Two stages to <em>become</em> a character</h2>
+      <p class="sub">Built on BAGEL. Stage 1 teaches every task with supervised losses; Stage 2 lets the image branch explore beyond its few ground-truth images with reinforcement learning.</p>
+    </div>
+    <div class="stages">
+      <div class="stagecard s1 reveal"><span class="bignum">1</span>
+        <div class="step">STAGE 1 · SUPERVISED</div>
+        <h3>Unified-<span>SFT</span></h3>
+        <p>Multi-task finetuning over text and image outputs. Text tasks (role-play chat, thinking, VQA, Knowledge QA) use cross-entropy; the rectified-flow T2I branch uses MSE on the noise-to-clean residual. VAE frozen, 500 steps.</p>
+        <ul><li><i class="cal">L</i>_chat</li><li><i class="cal">L</i>_think</li><li><i class="cal">L</i>_vqa</li><li><i class="cal">L</i>_kqa</li><li><i class="cal">L</i>_MSE (flow)</li></ul>
+      </div>
+      <div class="stagecard s2 reveal d1"><span class="bignum">2</span>
+        <div class="step">STAGE 2 · REINFORCEMENT</div>
+        <h3>Character-<span>GRPO</span></h3>
+        <p>Groups of G samples per prompt replace the single ground-truth image — exploring diverse visual representations without ground truth, guided by alignment and diversity rewards. Understanding branch &amp; ViT frozen.</p>
+        <ul><li>group sampling</li><li>no GT images</li><li>multi-reward</li><li>self-evolving data</li></ul>
+      </div>
+    </div>
+
+    <div class="recipe reveal">
+      <div class="recipe-head">
+        <h3>The composite reward</h3>
+        <span class="hint">Paper defaults: α=0.45, β=0.3, γ=0.1, δ=0.15 — alignment keeps identity, diversity keeps novelty.</span>
+      </div>
+      <div class="recipe-grid">
+        <div>
+          <div class="mixbar" role="img" aria-label="Reward weight shares: 45% CLIP alignment, 30% VQA identity, 10% LPIPS diversity, 15% trainset penalty"><i class="m1" style="width:45%"></i><i class="m2" style="width:30%"></i><i class="m3" style="width:10%"></i><i class="m4" style="width:15%"></i></div>
+          <div class="mixlegend">
+            <span><i style="background:var(--magenta)"></i>alignment 45%</span>
+            <span><i style="background:var(--cyan)"></i>identity 30%</span>
+            <span><i style="background:var(--acid)"></i>diversity 10%</span>
+            <span><i style="background:var(--amber)"></i>anti-memorization 15%</span>
           </div>
-          <i class="fas fa-external-link-alt"></i>
-        </a>
-        <a href="https://github.com/Ephemeral182/Empirical-Study-of-GPT-4o-Image-Gen" class="work-item" target="_blank">
-          <div class="work-info">
-            <h5>An Empirical Study of GPT-4o Image Generation Capabilities</h5>
-            <p>The first comprehensive empirical benchmark of GPT-4o's image generation performance across more than 20 distinct tasks.</p>
-            <span class="work-venue">arXiv 2025</span>
-          </div>
-          <i class="fas fa-external-link-alt"></i>
-        </a>
-      </div>
-    </div>
-  </div>
-
-<main id="main-content">
-  <section class="hero">
-    <div class="hero-body">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
-          <div class="column has-text-centered">
-            <!-- TODO: Replace with your paper title -->
-            <h1 class="title is-2 publication-title">Towards Customized Multimodal Role-Play</h1>
-            <div class="is-size-6 publication-authors">
-              <!-- TODO: Replace with your paper authors and their personal links -->
-              <span class="author-block">
-                <a href="https://tangc03.github.io/" target="_blank">Chao Tang</a><sup>1,2</sup>,</span>
-              <span class="author-block">
-                <a href="https://jianzongwu.github.io/" target="_blank">Jianzong Wu</a><sup>1,2</sup>,</span>
-              <!-- <span class="author-block">
-                <a href="https://lxtgh.github.io/" target="_blank">Xiangtai Li</a><sup>3</sup>,</span> -->
-              <span class="author-block">
-                <a href="https://github.com/Shi-qingyu" target="_blank">Qingyu Shi</a><sup>1</sup>,</span>
-              <span class="author-block">
-                <a href="https://tyfeld.github.io/" target="_blank">Ye Tian</a><sup>1</sup>,</span>
-              <span class="author-block">
-                <a href="https://scholar.google.com.hk/citations?user=hNTP47EAAAAJ&hl=en" target="_blank">Aixi Zhang</a><sup>2</sup>,</span>
-              <span class="author-block">
-                <a href="https://scholar.google.com/citations?user=0TvdOEcAAAAJ&hl=en" target="_blank">Hao Jiang</a><sup>2</sup>,</span>
-              <span class="author-block">
-                <a href="https://scholar.google.com/citations?user=2hA4X9wAAAAJ&hl=en" target="_blank">Jiangning Zhang</a><sup>3</sup>,</span>
-              <span class="author-block">
-                <a href="https://scholar.google.com/citations?user=T4gqdPkAAAAJ" target="_blank">Yunhai Tong</a><sup>1</sup></span>
-            </div>
-
-            <div class="is-size-6 publication-authors">
-              <!-- TODO: Replace with your institution and conference/journal info -->
-              <span class="author-block"><sup>1</sup>PKU,</span>
-              <span class="author-block"><sup>2</sup>Alibaba Group,</span>
-              <span class="author-block"><sup>3</sup>ZJU</span>
-            </div>
-
-            <div class="column has-text-centered">
-              <div class="publication-links">
-                <!-- TODO: Replace with your GitHub repository URL -->
-                <span class="link-block">
-                  <a href="https://github.com/Tangc03/UniCharacter" target="_blank"
-                  class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                    <i class="fab fa-github"></i>
-                  </span>
-                  <span>Code</span>
-                </a>
-              </span>
-
-              <!-- TODO: Update with your arXiv paper ID -->
-              <span class="link-block">
-                <a href="https://arxiv.org/abs/2605.08129" target="_blank"
-                class="external-link button is-normal is-rounded is-dark">
-                <span class="icon">
-                  <i class="ai ai-arxiv"></i>
-                </span>
-                <span>arXiv</span>
-              </a>
-            </span>
-
-            <!-- Supplementary -->
-            <span class="link-block">
-              <a href="index-supplement.html"
-              class="external-link button is-normal is-rounded is-dark">
-              <span class="icon">
-                <i class="fas fa-file-alt"></i>
-              </span>
-              <span>Supplementary</span>
-            </a>
-          </span>
-
-          <!-- Dataset -->
-            <span class="link-block">
-              <a href="https://huggingface.co/datasets/Tangc03/RoleScape20" target="_blank"
-              class="external-link button is-normal is-rounded is-dark">
-              <span class="icon">
-                <i class="fas fa-database"></i>
-              </span>
-              <span>Dataset</span>
-            </a>
-          </span>
-
-          <!-- Models -->
-          <span class="link-block">
-            <a href="https://huggingface.co/Tangc03/UniCharacter" target="_blank"
-            class="external-link button is-normal is-rounded is-dark">
-            <span class="icon">
-              <i class="fas fa-cubes"></i>
-            </span>
-            <span>Models</span>
-          </a>
-        </span>
-
-        <!-- Video Link -->
-        <span class="link-block">
-          <a href="https://youtu.be/EVWa3bflwkA" target="_blank"
-          class="external-link button is-normal is-rounded is-dark">
-          <span class="icon">
-            <i class="fab fa-youtube"></i>
-          </span>
-          <span>Video</span>
-          </a>
-        </span>
+          <div class="mixformula">R<sub>i</sub> = <span class="w1">0.45</span>·r<sub>CLIP</sub> + <span class="w2">0.30</span>·r<sub>VQA</sub> + <span class="w3">0.10</span>·r<sub>div</sub> + <span class="w4">0.15</span>·p<sub>sim</sub></div>
+        </div>
+        <div>
+          <p style="font-size:14px;color:var(--muted)">Character-GRPO samples a group of images per prompt and scores each with four terms. The alignment pair keeps the character recognizable and on-prompt; the diversity pair pushes the group away from redundancy and from memorized training images. The weighted sum feeds GRPO's group-relative advantage.</p>
         </div>
       </div>
+      <div class="reward-cards">
+        <div class="rc r1"><h4>r_CLIP</h4><p>cos(φ_I(I_gen), φ_T(T_prompt)) — semantic alignment between image and prompt via CLIP encoders.</p></div>
+        <div class="rc r2"><h4>r_VQA</h4><p>Fraction of K annotated trait questions answered correctly by a VQA scorer — drives identity fidelity.</p></div>
+        <div class="rc r3"><h4>r_div</h4><p>Mean pairwise LPIPS inside the sampled group — rewards visual variety, penalizes redundancy.</p></div>
+        <div class="rc r4"><h4>p_sim</h4><p>Thresholded penalty on max DINO similarity to the training set — discourages memorizing reference images.</p></div>
       </div>
     </div>
-  </section>
 
-<!-- Image carousel -->
-<!-- <section class="hero is-small">
-  <div class="hero-body">
-    <div class="container">
-      <div id="results-carousel" class="carousel results-carousel">
-       <div class="item">
-        <img src="images/teaser.png" alt="Teaser overview" loading="lazy"/>
-        <h2 class="subtitle has-text-centered">
-          Demonstration of the UniCharacter model's capabilities. The model utilizes a character's profile to maintain consistency across several integrated tasks. The core innovation is showcased in Multimodal Role Play, where the model simultaneously generates a coherent textual response and a corresponding visual image that reflects the character's emotion. This unified generation is supplemented by the model's ability to perform Text-to-Image (T2I) Generation, Knowledge Question-Answering (Knowledge QA), and Visual Question-Answering (VQA). Together, these functions highlight UniCharacter's ability to create a cohesive, interactive, and visually embodied persona within a single framework.
-        </h2>
+    <figure class="reveal">
+      <div class="stage" data-lightbox data-cap="Figure 4 — UniCharacter framework: Stage 1 Unified-SFT (MSE for images, CE for text); Stage 2 Character-GRPO with multi-reward optimization of policy π_θ.">
+        <img src="images/model_pipeline.png" alt="UniCharacter framework: Unified-SFT stage and Character-GRPO stage with multi-reward mechanism." width="4251" height="2267" loading="lazy">
+        <span class="zoomhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>CLICK TO ZOOM</span>
       </div>
-      <div class="item">
-        <img src="images/data_overview.png" alt="Data overview" loading="lazy"/>
-        <h2 class="subtitle has-text-centered">
-          An overview of RoleScape-20. RoleScape-20 contains 9 human characters, 4 animal characters, and 7 anime characters.
-        </h2>
-      </div>
-      <div class="item">
-        <img src="images/data_pipeline.png" alt="Data pipeline" loading="lazy"/>
-        <h2 class="subtitle has-text-centered">
-          Overview of the data construction pipeline. The data construction pipeline processes raw character materials (dialogues, images, profiles) into diverse training data, including multimodal role-play dialogues, Knowledge QA, and VQA pairs.
-        </h2>
-      </div>
-      <div class="item">
-        <img src="images/model_pipeline.png" alt="Model pipeline" loading="lazy"/>
-        <h2 class="subtitle has-text-centered">
-          Overview of the UniCharacter framework. Stage 1 focuses on Unified-SFT, using MSE loss for image outputs and CE loss for text outputs. Stage 2 implements Character-GRPO, optimizing the policy \(\pi_{\theta}\) via a multi-reward mechanism that considers both text-image alignment and generation diversity. 
-       </h2>
-     </div>
-  </div>
-</div>
-</div>
-</section> -->
-<!-- End image carousel -->
-
-<!-- Teaser carousel -->
-<section class="hero is-small">
-  <div class="hero-body">
-    <div class="container">
-      <div class="teaser-carousel">
-        <div class="item">
-          <img src="images/teaser.png" alt="Teaser overview" loading="lazy"/>
-        </div>
-      </div>
-    </div>
-    <!-- <h2 class="subtitle has-text-centered">
-      Demonstration of the UniCharacter model's capabilities. The model utilizes a character's profile to maintain consistency across several integrated tasks. The core innovation is showcased in Multi-modal Role Play, where the model simultaneously generates a coherent textual response and a corresponding visual image that reflects the character's emotion. This unified generation is supplemented by the model's ability to perform Knowledge QA, and Visual QA (VQA). Together, these functions highlight UniCharacter's ability to create a cohesive, interactive, and visually embodied persona within a single framework.
-    </h2> -->
+      <figcaption><b>Figure 4.</b> Overview of UniCharacter. Stage 1: Unified-SFT with MSE loss for image outputs and CE loss for text outputs. Stage 2: Character-GRPO optimizes policy π<sub>θ</sub> via a multi-reward mechanism covering text–image alignment and generation diversity.</figcaption>
+    </figure>
   </div>
 </section>
-<!-- End teaser carousel -->
 
-<!-- Paper abstract -->
-<section class="section hero is-light">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified">
-          <!-- TODO: Replace with your paper abstract -->
-          <p>
-            Unified multimodal understanding and generation models enable richer human-AI interaction. 
-            Yet jointly customizing a character's persona, dialogue style, and visual identity while maintaining output consistency across modalities remains largely unexplored. 
-            To mitigate this gap, we introduce a new task, Customized Multimodal Role-Play (CMRP). 
-            We construct the RoleScape-20 dataset comprising 20 characters, including training and evaluation data that cover persona, stylistic descriptions, visual/expressive cues, and text–image interactions. 
-            Building on a unified model, we devise UniCharacter, a two-stage training framework containing unified supervised finetuning (Unified-SFT) and character-specific group relative policy optimization (Character-GRPO). 
-            Given only 10 images plus corresponding interaction examples, the model acquires the target character and exhibits coherent persona, style, and visual identity in both generated text and images. This process takes about 100 GPU hours. 
-            Experiments on the RoleScape-20 dataset show that the proposed method substantially outperforms prior approaches. 
-            Ablation studies further validate the effectiveness of our cross-modal consistency design and few-shot customization strategy. 
-            We argue that CMRP, coupled with unified modeling, provides a basis for next-generation characterful and immersive interactive agents. 
-            All code and models will be publicly available.
-          </p>
+<!-- ================= RESULTS ================= -->
+<section id="results" style="--acc:var(--acid-ink)">
+  <div class="glowline"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Experiments</span>
+      <h2>Consistent <em>across the board</em></h2>
+      <p class="sub">Evaluated on RoleScape-20 with LLM-as-Judge (Qwen3) for text role-play, CLIP-I / CLIP-T / DINO for generation, and multiple-choice accuracy for QA. Higher is better unless marked ↓.</p>
+    </div>
+    <div class="tabs reveal" role="tablist" aria-label="Result tables">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="main">Main results</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="grpo">GRPO ablation</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="reward">Reward ablation</button>
+    </div>
+
+    <div class="tabpanel active" id="tab-main">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table style="min-width:1020px">
+            <thead>
+              <tr><th rowspan="2">Method</th><th rowspan="2">Size</th><th colspan="3" class="group-th" style="--acc:var(--amber-ink)">Text Role-Play</th><th colspan="3" class="group-th" style="--acc:var(--cyan-ink)">T2I</th><th colspan="3" class="group-th" style="--acc:var(--magenta-ink)">Multimodal Role-Play</th><th rowspan="2">Knowl. QA</th><th rowspan="2">VQA</th></tr>
+              <tr><th>Memor.</th><th>Person.</th><th>Diver.</th><th>CLIP-I</th><th>CLIP-T</th><th>DINO</th><th>CLIP-I</th><th>CLIP-T</th><th>DINO</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="name">DreamBooth</td><td class="num-cell">7B</td><td class="num-cell">–</td><td class="num-cell">–</td><td class="num-cell">–</td><td><span class="second">0.86</span></td><td class="num-cell">0.30</td><td><span class="second">0.88</span></td><td class="num-cell">–</td><td class="num-cell">–</td><td class="num-cell">–</td><td class="num-cell">–</td><td class="num-cell">–</td></tr>
+              <tr><td class="name">Qwen2.5-VL+TP</td><td class="num-cell">7B</td><td><span class="second">5.13</span></td><td><span class="second">5.17</span></td><td><span class="second">5.60</span></td><td class="num-cell">–</td><td class="num-cell">–</td><td class="num-cell">–</td><td class="num-cell">–</td><td class="num-cell">–</td><td class="num-cell">–</td><td><span class="second">0.75</span></td><td><span class="second">0.81</span></td></tr>
+              <tr><td class="name">UniCTokens</td><td class="num-cell">1.3B</td><td class="num-cell">2.43</td><td class="num-cell">2.54</td><td class="num-cell">2.30</td><td class="num-cell">0.73</td><td><span class="best">0.34</span></td><td class="num-cell">0.83</td><td class="num-cell">0.51</td><td class="num-cell">0.17</td><td class="num-cell">0.70</td><td class="num-cell">0.08</td><td class="num-cell">0.21</td></tr>
+              <tr class="ours"><td class="name">UniCharacter (Ours)</td><td class="num-cell">7B</td><td><span class="best">5.45</span></td><td><span class="best">6.55</span></td><td><span class="best">6.10</span></td><td><span class="best">0.88</span></td><td><span class="second">0.33</span></td><td><span class="best">0.91</span></td><td><span class="best">0.86</span></td><td><span class="best">0.33</span></td><td><span class="best">0.89</span></td><td><span class="best">0.77</span></td><td><span class="best">0.84</span></td></tr>
+            </tbody>
+          </table>
         </div>
+        <div class="tbl-note">Table 3 — Comparison on the RoleScape-20 benchmark. <span class="best">best</span> · <span class="second">second</span>. TP = text prompt supplying profiles and sample dialogues.</div>
+      </div>
+      <div class="delta-row">
+        <div class="delta reveal"><div class="k">Personality score</div><div class="v">6.55 <small>vs 5.17</small></div><div class="d"><span class="arrow">▲</span> +1.38 over Qwen2.5-VL+TP — stays in character instead of explaining itself.</div></div>
+        <div class="delta reveal d1"><div class="k">Multimodal CLIP-I</div><div class="v">0.86 <small>vs 0.51</small></div><div class="d"><span class="arrow">▲</span> +0.35 over UniCTokens — the generated image keeps the character's identity.</div></div>
+        <div class="delta reveal d2"><div class="k">VQA accuracy</div><div class="v">0.84 <small>vs 0.81</small></div><div class="d"><span class="arrow">▲</span> comprehension retained while gaining generation — no understanding tax.</div></div>
       </div>
     </div>
-  </div>
-</section>
-<!-- End paper abstract -->
 
-
-<!-- Youtube video -->
-
-<section class="hero is-small is-light">
-  <div class="hero-body">
-    <div class="container">
-      <h2 class="title is-3">Video Presentation</h2>
-      <div class="columns is-centered has-text-centered">
-        <div class="column is-four-fifths">
-          <div class="publication-video">
-            <iframe
-              src="https://www.youtube.com/embed/EVWa3bflwkA?feature=oembed"
-              title="Towards Customized Multimodal Role Play"
-              frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen>
-            </iframe>
-          </div>
+    <div class="tabpanel" id="tab-grpo">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table style="min-width:900px">
+            <thead><tr><th>Setting</th><th>T2I CLIP-I</th><th>T2I CLIP-T</th><th>T2I DINO</th><th>MM CLIP-I</th><th>MM CLIP-T</th><th>MM DINO</th><th>Train Sim (T2I) CLIP-I ↓</th><th>Train Sim (T2I) DINO ↓</th><th>Train Sim (MM) CLIP-I ↓</th><th>Train Sim (MM) DINO ↓</th></tr></thead>
+            <tbody>
+              <tr><td class="name">w/o GRPO</td><td class="num-cell">0.85</td><td class="num-cell">0.30</td><td class="num-cell">0.88</td><td class="num-cell">0.82</td><td class="num-cell">0.31</td><td class="num-cell">0.85</td><td class="num-cell">0.89</td><td class="num-cell">0.92</td><td class="num-cell">0.90</td><td class="num-cell">0.92</td></tr>
+              <tr class="ours"><td class="name">w/ GRPO</td><td><span class="best">0.88</span></td><td><span class="best">0.33</span></td><td><span class="best">0.91</span></td><td><span class="best">0.86</span></td><td><span class="best">0.33</span></td><td><span class="best">0.89</span></td><td><span class="best">0.86</span></td><td><span class="best">0.90</span></td><td><span class="best">0.87</span></td><td><span class="best">0.89</span></td></tr>
+            </tbody>
+          </table>
         </div>
+        <div class="tbl-note">Table 4 — Average across all characters. Character-GRPO improves quality on both image tasks while reducing similarity to the training set (less memorization).</div>
       </div>
+    </div>
+
+    <div class="tabpanel" id="tab-reward">
+      <div class="table-card">
+        <div class="table-scroll">
+          <table style="min-width:900px">
+            <thead><tr><th>Setting</th><th>T2I CLIP-I</th><th>T2I CLIP-T</th><th>T2I DINO</th><th>MM CLIP-I</th><th>MM CLIP-T</th><th>MM DINO</th><th>Train Sim (T2I) CLIP-I ↓</th><th>Train Sim (T2I) DINO ↓</th><th>Train Sim (MM) CLIP-I ↓</th><th>Train Sim (MM) DINO ↓</th></tr></thead>
+            <tbody>
+              <tr><td class="name">w/o CLIP-T reward</td><td class="num-cell">0.87</td><td class="num-cell">0.29</td><td class="num-cell">0.92</td><td class="num-cell">0.86</td><td class="num-cell">0.32</td><td class="num-cell">0.89</td><td class="num-cell">0.91</td><td class="num-cell">0.94</td><td class="num-cell">0.90</td><td class="num-cell">0.95</td></tr>
+              <tr><td class="name">w/o VQA reward</td><td class="num-cell">0.77</td><td class="num-cell">0.28</td><td class="num-cell">0.83</td><td class="num-cell">0.80</td><td class="num-cell">0.31</td><td class="num-cell">0.84</td><td><span class="best">0.81</span></td><td><span class="best">0.84</span></td><td><span class="best">0.84</span></td><td><span class="best">0.89</span></td></tr>
+              <tr><td class="name">w/o diversity reward</td><td class="num-cell">0.87</td><td class="num-cell">0.30</td><td class="num-cell">0.92</td><td class="num-cell">0.86</td><td class="num-cell">0.32</td><td class="num-cell">0.88</td><td class="num-cell">0.90</td><td class="num-cell">0.93</td><td class="num-cell">0.91</td><td class="num-cell">0.94</td></tr>
+              <tr><td class="name">w/o similarity penalty</td><td class="num-cell">0.87</td><td class="num-cell">0.30</td><td class="num-cell">0.91</td><td class="num-cell">0.86</td><td class="num-cell">0.32</td><td class="num-cell">0.89</td><td class="num-cell">0.90</td><td class="num-cell">0.93</td><td class="num-cell">0.91</td><td class="num-cell">0.94</td></tr>
+              <tr class="ours"><td class="name">UniCharacter</td><td><span class="best">0.88</span></td><td><span class="best">0.31</span></td><td><span class="best">0.93</span></td><td><span class="best">0.88</span></td><td class="num-cell">0.32</td><td><span class="best">0.92</span></td><td><span class="second">0.89</span></td><td><span class="second">0.92</span></td><td><span class="second">0.88</span></td><td><span class="second">0.92</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-note">Table 5 — Reward ablation on a 6-character subset (2 per category); not comparable to Tables 3–4. Removing the VQA reward collapses identity (low trainset similarity there is drift, not improvement): alignment terms drive fidelity, diversity terms drive novelty — complementary, not substitutable.</div>
+      </div>
+    </div>
+
+    <div class="stages" style="margin-top:40px">
+      <figure class="reveal">
+        <div class="stage" data-lightbox data-cap="Figure 5 — User study: preference share per task. UniCharacter wins 64.1% on T2I, 100% on multimodal role-play and 56.9% on text role-play.">
+          <img src="images/user_study.png" alt="User study stacked bar chart: UniCharacter preferred by 64.1% on T2I generation, 100% on multimodal role-play, 56.9% on text role-play." width="800" height="300" loading="lazy">
+          <span class="zoomhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>CLICK TO ZOOM</span>
+        </div>
+        <figcaption><b>Figure 5.</b> User study across tasks (100% stacked): human preference for UniCharacter over DreamBooth, Qwen2.5-VL and UniCTokens.</figcaption>
+      </figure>
+      <figure class="reveal d1">
+        <div class="stage" data-lightbox data-cap="Figure 6 — Qualitative comparison against DreamBooth, UniCTokens and Qwen2.5-VL across tasks and cases.">
+          <img src="images/qualitative_comparison.png" alt="Qualitative comparison of UniCharacter against DreamBooth, UniCTokens and Qwen2.5-VL on role-play, T2I and QA cases." width="4489" height="1831" loading="lazy">
+          <span class="zoomhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>CLICK TO ZOOM</span>
+        </div>
+        <figcaption><b>Figure 6.</b> Qualitative comparison. In role-play cases UniCharacter shows Chandler's concise, sarcastic humor, while Qwen2.5-VL breaks character by over-explaining his feelings.</figcaption>
+      </figure>
     </div>
   </div>
 </section>
 
-<!-- End youtube video -->
-
-<!-- Data Overview -->
-<section class="section hero is-light">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Data Overview</h2>
-        <div class="content has-text-justified">
-          <p>
-            RoleScape-20 contains 9 human characters, 4 animal characters, and 7 anime characters.
-          </p>
-        </div>
-        <div class="content" style="margin-top: 2rem;">
-          <img src="images/data_overview.png" alt="Data overview" loading="lazy" style="width: 100%; height: auto; border-radius: var(--border-radius); box-shadow: var(--shadow-md);">
-        </div>
+<!-- ================= GALLERY ================= -->
+<section id="gallery" style="--acc:var(--violet-ink)">
+  <div class="glowline"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Gallery</span>
+      <h2>Characters <em>in the wild</em></h2>
+      <p class="sub">Qualitative results on Chandler and Joey: multimodal role-play, T2I generation, Knowledge QA and VQA — the character's state follows user input while staying consistent with the response.</p>
+    </div>
+    <figure class="reveal">
+      <div class="stage" data-lightbox data-cap="Figure 7 — Qualitative results on Chandler and Joey across multimodal role-play, T2I generation, Knowledge QA and VQA.">
+        <img src="images/qualitative_results.png" alt="Qualitative results of UniCharacter on Chandler and Joey across multimodal role-play, T2I, Knowledge QA and VQA." width="4015" height="2997" loading="lazy">
+        <span class="zoomhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>CLICK TO ZOOM</span>
       </div>
+      <figcaption><b>Figure 7.</b> Qualitative results on two characters (Chandler and Joey) across all four capabilities.</figcaption>
+    </figure>
+    <div class="gallery-cta reveal">
+      <a class="btn primary" href="index-supplement.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>More qualitative results</a>
+      <span style="color:var(--dim);font-size:13.5px">All 20 characters and 100 qualitative sheets live in the supplementary gallery.</span>
     </div>
   </div>
 </section>
-<!-- End Data Overview -->
 
-<!-- Data Construction -->
-<section class="section hero is-light">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Data Construction</h2>
-        <div class="content has-text-justified">
-          <p>
-            The data construction pipeline processes raw character materials (dialogues, images, profiles) into diverse training data, including multimodal role-play dialogues, Knowledge QA, and VQA pairs.
-          </p>
-        </div>
-        <div class="content" style="margin-top: 2rem;">
-          <img src="images/data_pipeline.png" alt="Data pipeline" loading="lazy" style="width: 100%; height: auto; border-radius: var(--border-radius); box-shadow: var(--shadow-md);">
-        </div>
+<!-- ================= BIBTEX ================= -->
+<section id="bibtex" style="--acc:var(--amber-ink)">
+  <div class="glowline"></div>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="kicker">Citation</span>
+      <h2>BibTeX</h2>
+    </div>
+    <div class="bib-card reveal">
+      <div class="bib-head">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="fname">tang2026towards.bib</span>
+        <button id="copyBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button>
       </div>
+<pre class="bib" id="bibText"><span class="k">@article</span>{<span class="f">tang2026towards</span>,
+  <span class="f">title</span>   = <span class="v">{Towards Customized Multimodal Role-Play}</span>,
+  <span class="f">author</span>  = <span class="v">{Tang, Chao and Wu, Jianzong and Shi, Qingyu and Li, Jason and Tian, Ye and Zhang, Aixi and Jiang, Hao and Huang, Peipei and Zhang, Jiangning and Tong, Yunhai}</span>,
+  <span class="f">journal</span> = <span class="v">{arXiv preprint arXiv:2605.08129}</span>,
+  <span class="f">year</span>    = <span class="v">{2026}</span>
+}</pre>
     </div>
   </div>
 </section>
-<!-- End Data Construction -->
+</main>
 
-<!-- Model Architecture -->
-<section class="section hero is-light">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Model Architecture</h2>
-        <div class="content has-text-justified">
-          <p>
-            Stage 1 focuses on Unified-SFT, using MSE loss for image outputs and CE loss for text outputs. Stage 2 implements Character-GRPO, optimizing the policy \(\pi_{\theta}\) via a multi-reward mechanism that considers both text-image alignment and generation diversity.
-          </p>
-        </div>
-        <div class="content" style="margin-top: 2rem;">
-          <img src="images/model_pipeline.png" alt="Model pipeline" loading="lazy" style="width: 100%; height: auto; border-radius: var(--border-radius); box-shadow: var(--shadow-md);">
-        </div>
-      </div>
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <h4>Star history</h4>
+      <a class="star-img" href="https://github.com/Tangc03/UniCharacter" target="_blank" rel="noopener" style="display:block">
+        <img src="https://api.star-history.com/image?repos=Tangc03/UniCharacter&type=Date" alt="Star history chart of the UniCharacter repository" loading="lazy" onerror="this.closest('a').style.display='none'">
+      </a>
+      <p class="foot-note" style="margin-top:20px">
+        This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener">Academic Project Page Template</a>, adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener">Nerfies</a> project page. You are free to borrow the source code of this website — we just ask that you link back to this page in the footer.<br>
+        Licensed under a <a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+      </p>
     </div>
-  </div>
-</section>
-<!-- End Model Architecture -->
-
-<!-- Gallery -->
-<section class="hero is-small">
-  <div class="hero-body">
-    <div class="container">
-      <h2 class="title is-3">Gallery</h2>
-      <div class="content has-text-justified" style="margin-bottom: 2rem;">
-        <p>
-          Below are some qualitative results. For more results, please refer to <a href="index-supplement.html">the supplementary page</a>
-          <a href="index-supplement.html"
-          class="external-link button is-small is-rounded is-dark" style="display: inline-block; vertical-align: middle; margin: 0 0.25rem;">
-          <span class="icon">
-            <i class="fas fa-images"></i>
-          </span>
-          <span>More Qualitative Results</span>
-        </a>.
-        </p>
-      </div>
-      <div class="results-carousel">
-        <div class="item">
-          <img src="images/qualitative_results.png" alt="Qualitative results" loading="lazy"/>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<!-- End Gallery -->
-
-<!-- Visitors & Star History Section -->
-<section class="section hero is-light">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-full">
-        <h2 class="title is-3 has-text-centered">Visitors & Star History</h2>
-      </div>
-    </div>
-    <div class="columns is-centered" style="display: flex; align-items: center;">
-      <!-- ClustrMaps Visitor Counter -->
-      <div class="column is-half" style="display: flex; justify-content: center; align-items: center; min-height: 400px;">
-        <div class="content" style="width: 100%; display: flex; justify-content: center; align-items: center;">
-          <script type="text/javascript" id="clustrmaps" src="//clustrmaps.com/map_v2.js?d=X4sJTFj1NUZ1MEsFKW3j_txQNKg8qo7qWd335vqRULQ&cl=ffffff&w=a"></script>
-        </div>
-      </div>
-      
-      <!-- Star History Chart -->
-      <div class="column is-half" style="display: flex; justify-content: center; align-items: center; min-height: 400px;">
-        <div class="content" style="width: 100%;">
-          <img src="https://api.star-history.com/image?repos=Tangc03/UniCharacter&type=Date" alt="Star History Chart" style="width: 100%; height: 100%; object-fit: contain;">
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-<!-- End Visitors & Star History Section -->
-
-
-<!--BibTex citation -->
-  <section class="section" id="BibTeX">
-    <div class="container is-max-desktop content">
-      <div class="bibtex-header">
-        <h2 class="title">BibTeX</h2>
-        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
-          <i class="fas fa-copy"></i>
-          <span class="copy-text">Copy</span>
-        </button>
-      </div>
-      <pre id="bibtex-code"><code>@article{tang2026towards,
-  title={Towards Customized Multimodal Role-Play},
-  author={Tang, Chao and Wu, Jianzong and Shi, Qingyu and Tian, Ye and Zhang, Aixi and Jiang, Hao and Zhang, Jiangning and Tong, Yunhai},
-  journal={arXiv preprint arXiv:2605.08129},
-  year={2026}
-}</code></pre>
-    </div>
-</section>
-<!--End BibTex citation -->
-
-
-  <footer class="footer">
-  <div class="container">
-    <div class="columns is-centered">
-      <div class="column is-8">
-        <div class="content">
-
-          <p>
-            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
-            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license"  href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
-            Commons Attribution-ShareAlike 4.0 International License</a>.
-          </p>
-
-        </div>
-      </div>
+    <div>
+      <h4>Resources</h4>
+      <p class="foot-note">
+        <a href="https://arxiv.org/abs/2605.08129" target="_blank" rel="noopener">arXiv:2605.08129</a><br>
+        <a href="https://github.com/Tangc03/UniCharacter" target="_blank" rel="noopener">Code repository</a><br>
+        <a href="https://huggingface.co/datasets/Tangc03/RoleScape20" target="_blank" rel="noopener">RoleScape-20 on Hugging Face</a><br>
+        <a href="https://huggingface.co/Tangc03/UniCharacter" target="_blank" rel="noopener">Character models on Hugging Face</a><br>
+        <a href="index-supplement.html">Supplementary material</a><br>
+        <a href="https://youtu.be/EVWa3bflwkA" target="_blank" rel="noopener">Video presentation</a>
+      </p>
+      <h4 style="margin-top:26px">Supplementary</h4>
+      <p class="foot-note">
+        <a href="index-supplement.html">More qualitative results — all 20 characters</a>
+      </p>
     </div>
   </div>
 </footer>
 
-<!-- Statcounter tracking code -->
-  
-<!-- You can add a tracker to track page visits by creating an account at statcounter.com -->
+<button id="toTop" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div id="toast" role="status">BibTeX copied to clipboard</div>
 
-    <!-- End of Statcounter Code -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Figure viewer">
+  <button id="lbClose" aria-label="Close viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <div id="lbStage"><img id="lbImg" src="" alt=""></div>
+  <div id="lbCap"></div>
+  <div class="lb-bar">
+    <button id="lbOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg></button>
+    <button id="lbReset" aria-label="Reset zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button id="lbIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg></button>
+  </div>
+  <div class="lb-tip">SCROLL / PINCH BUTTONS TO ZOOM · DRAG TO PAN · DOUBLE-CLICK TO TOGGLE · ESC TO CLOSE</div>
+</div>
 
-</main>
+<script>
+(function(){
+  "use strict";
+  var $=function(s,c){return (c||document).querySelector(s)};
+  var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  </body>
-  </html>
+  /* nav state + progress + toTop */
+  var nav=$("#nav"),progress=$("#progress"),toTop=$("#toTop");
+  function onScroll(){
+    var y=window.scrollY||document.documentElement.scrollTop;
+    nav.classList.toggle("scrolled",y>10);
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    progress.style.width=(h>0?(y/h)*100:0)+"%";
+    toTop.classList.toggle("show",y>600);
+    if(!reduce){
+      $$(".blob").forEach(function(b){
+        var d=parseFloat(b.getAttribute("data-depth")||"0.1");
+        b.style.transform="translate3d(0,"+(y*d)+"px,0)";
+      });
+    }
+  }
+  var ticking=false;
+  window.addEventListener("scroll",function(){
+    if(!ticking){ticking=true;requestAnimationFrame(function(){onScroll();ticking=false;});}
+  },{passive:true});
+  onScroll();
+  toTop.addEventListener("click",function(){window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});});
+
+  /* mobile menu */
+  var menuBtn=$("#menuBtn"),mobileMenu=$("#mobileMenu");
+  menuBtn.addEventListener("click",function(){
+    var open=mobileMenu.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded",open?"true":"false");
+  });
+  $$("#mobileMenu a").forEach(function(a){a.addEventListener("click",function(){mobileMenu.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");});});
+
+  /* scrollspy */
+  var spyLinks=$$("#navLinks a").concat($$("#mobileMenu a"));
+  var sections=spyLinks.map(function(a){return $(a.getAttribute("href"));}).filter(Boolean);
+  function setActive(id){
+    spyLinks.forEach(function(a){a.classList.toggle("active",a.getAttribute("href")==="#"+id);});
+  }
+  if("IntersectionObserver" in window){
+    var spy=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting)setActive(e.target.id);});
+    },{rootMargin:"-40% 0px -55% 0px"});
+    sections.forEach(function(s){spy.observe(s);});
+  }
+
+  /* reveal on scroll */
+  var revealEls=$$(".reveal");
+  if("IntersectionObserver" in window && !reduce){
+    var ro=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target);}});
+    },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+    revealEls.forEach(function(el){ro.observe(el);});
+  }else{revealEls.forEach(function(el){el.classList.add("in");});}
+
+  /* animated counters */
+  function animateCount(el){
+    var target=parseInt(el.getAttribute("data-count"),10)||0;
+    if(reduce){el.textContent=target;return;}
+    var t0=null,dur=1300;
+    function step(t){
+      if(!t0)t0=t;
+      var p=Math.min((t-t0)/dur,1);
+      var e=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*e);
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var counters=$$("[data-count]");
+  if("IntersectionObserver" in window){
+    var co=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){animateCount(e.target);co.unobserve(e.target);}});
+    },{threshold:.6});
+    counters.forEach(function(c){co.observe(c);});
+  }else{counters.forEach(animateCount);}
+
+  /* ticker: duplicate track for seamless loop */
+  var track=$("#tickerTrack");
+  track.innerHTML+=track.innerHTML;
+
+  /* tabs */
+  $$(".tab").forEach(function(tab){
+    tab.addEventListener("click",function(){
+      $$(".tab").forEach(function(t){t.classList.remove("active");t.setAttribute("aria-selected","false");});
+      tab.classList.add("active");tab.setAttribute("aria-selected","true");
+      $$(".tabpanel").forEach(function(p){p.classList.remove("active");});
+      $("#tab-"+tab.getAttribute("data-tab")).classList.add("active");
+    });
+  });
+
+  /* video facade: load the embed only on demand */
+  var facade=$("#videoFacade");
+  if(facade){
+    facade.addEventListener("click",function(){
+      var frame=$("#videoFrame");
+      var iframe=document.createElement("iframe");
+      iframe.src="https://www.youtube.com/embed/EVWa3bflwkA?autoplay=1&rel=0";
+      iframe.title="UniCharacter video presentation";
+      iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen=true;
+      frame.innerHTML="";
+      frame.appendChild(iframe);
+    });
+  }
+
+  /* bibtex copy */
+  var toast=$("#toast"),toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg;toast.classList.add("show");
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove("show");},2200);
+  }
+  $("#copyBtn").addEventListener("click",function(){
+    var text=$("#bibText").innerText;
+    function done(){showToast("BibTeX copied to clipboard");}
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy");done();}catch(e){showToast("Copy failed — select manually");}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,fallback);
+    }else{fallback();}
+  });
+
+  /* lightbox */
+  var lb=$("#lightbox"),lbImg=$("#lbImg"),lbCap=$("#lbCap"),lbStage=$("#lbStage");
+  var scale=1,tx=0,ty=0,dragging=false,sx=0,sy=0,ox=0,oy=0,lastFocus=null;
+  function apply(){lbImg.style.transform="translate("+tx+"px,"+ty+"px) scale("+scale+")";}
+  function resetView(){scale=1;tx=0;ty=0;apply();}
+  function openLb(src,alt,cap,trigger){
+    lastFocus=trigger||null;
+    lbImg.src=src;lbImg.alt=alt||"";lbCap.textContent=cap||"";
+    resetView();lb.classList.add("open");
+    document.body.style.overflow="hidden";
+    $("#lbClose").focus();
+  }
+  function closeLb(){
+    lb.classList.remove("open");document.body.style.overflow="";
+    lbImg.src="";
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  $$("[data-lightbox]").forEach(function(st){
+    st.setAttribute("tabindex","0");st.setAttribute("role","button");
+    st.setAttribute("aria-label","Open figure in zoom viewer");
+    function open(){var img=$("img",st);openLb(img.src,img.alt,st.getAttribute("data-cap"),st);}
+    st.addEventListener("click",open);
+    st.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+  });
+  $("#lbClose").addEventListener("click",closeLb);
+  lb.addEventListener("click",function(e){if(e.target===lb)closeLb();});
+  document.addEventListener("keydown",function(e){
+    if(!lb.classList.contains("open"))return;
+    if(e.key==="Escape")closeLb();
+    if(e.key==="+"||e.key==="="){scale=Math.min(scale*1.25,6);apply();}
+    if(e.key==="-"){scale=Math.max(scale/1.25,1);if(scale===1){tx=0;ty=0;}apply();}
+  });
+  $("#lbIn").addEventListener("click",function(){scale=Math.min(scale*1.25,6);apply();});
+  $("#lbOut").addEventListener("click",function(){scale=Math.max(scale/1.25,1);if(scale===1){tx=0;ty=0;}apply();});
+  $("#lbReset").addEventListener("click",resetView);
+  lbStage.addEventListener("wheel",function(e){
+    e.preventDefault();
+    var f=e.deltaY<0?1.15:1/1.15;
+    scale=Math.min(Math.max(scale*f,1),6);
+    if(scale===1){tx=0;ty=0;}
+    apply();
+  },{passive:false});
+  lbStage.addEventListener("dblclick",function(){
+    if(scale>1){resetView();}else{scale=2.5;apply();}
+  });
+  lbStage.addEventListener("pointerdown",function(e){
+    if(scale<=1)return;
+    dragging=true;lbStage.classList.add("dragging");
+    sx=e.clientX;sy=e.clientY;ox=tx;oy=ty;
+    lbStage.setPointerCapture(e.pointerId);
+  });
+  lbStage.addEventListener("pointermove",function(e){
+    if(!dragging)return;
+    tx=ox+(e.clientX-sx);ty=oy+(e.clientY-sy);apply();
+  });
+  function endDrag(){dragging=false;lbStage.classList.remove("dragging");}
+  lbStage.addEventListener("pointerup",endDrag);
+  lbStage.addEventListener("pointercancel",endDrag);
+})();
+</script>
+</body>
+</html>
